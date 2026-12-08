@@ -1,6 +1,5 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "AI/BTTask_WaitCellWork.h"
 #include "BehaviorTree/BehaviorTreeComponent.h"
 #include "BehaviorTree/BlackboardComponent.h"
@@ -37,7 +36,11 @@ EBTNodeResult::Type UBTTask_WaitCellWork::ExecuteTask(UBehaviorTreeComponent& Ow
 		return EBTNodeResult::Failed;
 	}
 
-	ADFAGV* Owner = Cast<ADFAGV>(OwnerComp.GetAIOwner()->GetPawn());
+	ADFAGV* Owner = DFAI::GetControlledPawn<ADFAGV>(OwnerComp);
+	if (!Owner)
+	{
+		return EBTNodeResult::Failed;
+	}
 
 	// 셀 작업자 변경 및 예약 해제
 	CurrentWorkingCell->SetCellWorkingAGV(Owner);
@@ -59,23 +62,21 @@ EBTNodeResult::Type UBTTask_WaitCellWork::ExecuteTask(UBehaviorTreeComponent& Ow
 
 void UBTTask_WaitCellWork::OnTaskFinished(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, EBTNodeResult::Type TaskResult)
 {
-	ADFAGV* Owner = Cast<ADFAGV>(OwnerComp.GetAIOwner()->GetPawn());
-	// Task가 종료될 때 델리게이트 바인딩 해제
+	// Task가 종료될 때 델리게이트 바인딩 해제 및 참조 해제
 	if (CurrentWorkingCell)
 	{
-		UE_LOG(LogTemp, Log, TEXT("%s : Task 종료! (%s)"), *CurrentWorkingCell->GetName(), *GetNameSafe(OwnerCompRef->GetOwner()));
+		UE_LOG(LogTemp, Log, TEXT("%s : Task 종료! (%s)"), *CurrentWorkingCell->GetName(), *GetNameSafe(OwnerComp.GetOwner()));
 
 		CurrentWorkingCell->OnCellWorkComplete.RemoveDynamic(this, &UBTTask_WaitCellWork::OnCellWorkCompleted);
-
-		// 셀에서 참조하고 있는 AGV 해제
-		//CurrentWorkingCell->WorkingAGV = nullptr;
-
-		// 참조 해제
 		CurrentWorkingCell = nullptr;
-		//Owner->CurrentCell = nullptr;
-		Owner->SetCurrentCell(nullptr);
-		Super::OnTaskFinished(OwnerComp, NodeMemory, TaskResult);
+
+		if (ADFAGV* Owner = DFAI::GetControlledPawn<ADFAGV>(OwnerComp))
+		{
+			Owner->SetCurrentCell(nullptr);
+		}
 	}
+
+	Super::OnTaskFinished(OwnerComp, NodeMemory, TaskResult);
 }
 
 void UBTTask_WaitCellWork::OnCellWorkCompleted(ADFCellBase* CompletedCell)
@@ -93,5 +94,4 @@ void UBTTask_WaitCellWork::OnCellWorkCompleted(ADFCellBase* CompletedCell)
 		UE_LOG(LogTemp, Warning, TEXT("OnCellWorkCompleted Failed. (%s != %s)"), *GetNameSafe(CompletedCell), *GetNameSafe(CurrentWorkingCell));
 	}
 }
-
 

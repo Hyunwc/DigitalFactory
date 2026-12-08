@@ -1,6 +1,5 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "GAS/GA/AT/DFAT_FindAndRotateToTarget.h"
 #include "GAS/GA/DFGA_TireAssembly.h"
 #include "Robot/DFRobotArm.h"
@@ -17,9 +16,7 @@
 
 UDFAT_FindAndRotateToTarget::UDFAT_FindAndRotateToTarget(const FObjectInitializer& ObjectInitializer)
 {
-	
 }
-
 
 UDFAT_FindAndRotateToTarget* UDFAT_FindAndRotateToTarget::FindAndRotateToTargetTask(UGameplayAbility* OwningAbility, FName TaskInstanceName, AActor* ActorToRotate, FName ControlName, FName TargetSocketName, float Duration)
 {
@@ -76,17 +73,11 @@ void UDFAT_FindAndRotateToTarget::Activate()
 	FRotator LookAt_End = UKismetMathLibrary::FindLookAtRotation(EndControlLocation, TargetLocation);
 	
 	FRotator Current_A = StartRotation;
-	//float TargetYaw = LookAt_End.Yaw * -1.0f;
-	//TargetRotation = FRotator(StartRotation.Pitch, TargetYaw, StartRotation.Roll);
 
 	// End와 A간의 차이를 계산 : 이 차이는 A가 현재 방향에서 LooAt 방향으로 추가로 얼마나 회전해야 하는지를
 	FRotator Delta = UKismetMathLibrary::NormalizedDeltaRotator(LookAt_End, Current_A);
 	TargetRotation = FRotator(StartRotation.Pitch, LookAt_End.Yaw + Delta.Yaw, StartRotation.Roll);
 
-	//UE_LOG(LogTemp, Warning, TEXT("AT_FIind : Current_A X : %f, Y : %f, Z : %f"), Current_A.Pitch, Current_A.Yaw, Current_A.Roll);
-	//UE_LOG(LogTemp, Warning, TEXT("AT_FIind : LookAt_End X : %f, Y : %f, Z : %f"), LookAt_End.Pitch, LookAt_End.Yaw, LookAt_End.Roll);
-	//UE_LOG(LogTemp, Warning, TEXT("AT_FIind : Delta X : %f, Y : %f, Z : %f"), Delta.Pitch, Delta.Yaw, Delta.Roll);
-	//UE_LOG(LogTemp, Warning, TEXT("AT_FIind : TargetRotation X : %f, Y : %f, Z : %f"), TargetRotation.Pitch, TargetRotation.Yaw, TargetRotation.Roll);
 	// 시간 초기화 및 Tick시작
 	TimeMoveStarted = GetWorld()->GetTimeSeconds();
 	TimeMoveWillEnd = TimeMoveStarted + DurationOfMovement;
@@ -104,13 +95,11 @@ void UDFAT_FindAndRotateToTarget::TickTask(float DeltaTime)
 		return;
 	}
 
-	//ControlRigComponent->
 	float CurrentTime = GetWorld()->GetTimeSeconds();
 	float TimeElapsed = CurrentTime - TimeMoveStarted;
 	float LerpAlpha = FMath::Clamp(TimeElapsed / DurationOfMovement, 0.0f, 1.0f);
 	
 	FRotator NewRotation;
-	//UE_LOG(LogTemp, Log, TEXT("AT_FIind : 타겟이 유효하니 여기 들어왔지요~"));
 	if (LerpAlpha >= 1.0f)
 	{
 		// 1.0f 도달 : 최종 회전 설정 및 Task 종료
@@ -124,14 +113,11 @@ void UDFAT_FindAndRotateToTarget::TickTask(float DeltaTime)
 			GA_Find->EffectorSaveTransform = ControlRigComponent->GetControlTransform(TEXT("Robot1_End_ctrl"), EControlRigComponentSpace::WorldSpace);
 		}
 
-		//ControlRigComponent->GetControlRig()->RequestInit();
-		//ControlRigComponent->GetControlRig()->Evaluate_AnyThread();
 		OnFindAndRotateFinished.Broadcast();
 		EndTask();
 	}
 	else
 	{
-		//NewRotation = FMath::RInterpTo(StartRotation, TargetRotation, LerpAlpha, 1.0f);
 		NewRotation = FMath::Lerp(StartRotation, TargetRotation, LerpAlpha);
 	}
 	// 컨트롤릭의 회전 업데이트
@@ -194,7 +180,6 @@ bool UDFAT_FindAndRotateToTarget::FindTargetSocketLocation()
 			if (Mesh && Mesh->DoesSocketExist(TargetSocketNameToFind))
 			{
 				// 목표 위치 업데이트
-				//TargetLocation = Mesh->GetSocketLocation(TargetSocketNameToFind);
 				TargetLocation = TargetActor->GetActorLocation();
 
 				if (UDFGA_TireAssembly* GA_Find = Cast<UDFGA_TireAssembly>(Ability))

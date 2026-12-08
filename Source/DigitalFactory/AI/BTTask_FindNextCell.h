@@ -21,7 +21,6 @@ public:
 	UBTTask_FindNextCell();
 
 	virtual EBTNodeResult::Type ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) override;
-	//virtual EBTNodeResult::Type AbortTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory);
 
 public:
 	// AGV의 현재 작업 단계를 저장하는 블랙보드 키
@@ -42,5 +41,4 @@ public:
 
 	// Cell을 Free로 변경하는 함수(AGV가 예약을 취소할 때 사용)
 	void SetCellFree(ADFCellBase* CellToFree) const;
-
 };

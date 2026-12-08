@@ -2,6 +2,7 @@
 
 
 #include "GAS/DFAbilitySystemComponent.h"
+#include "DFGameplayTags.h"
 
 UDFAbilitySystemComponent::UDFAbilitySystemComponent()
 {
@@ -25,9 +26,9 @@ bool UDFAbilitySystemComponent::SetCellState(FGameplayTag NewStateTag)
 	}
 	
 	// 현재 존재하는 태그 모두 제거
-	RemoveLooseGameplayTag(FGameplayTag::RequestGameplayTag("Cell.State.Free"));
-	RemoveLooseGameplayTag(FGameplayTag::RequestGameplayTag("Cell.State.Pending"));
-	RemoveLooseGameplayTag(FGameplayTag::RequestGameplayTag("Cell.State.Working"));
+	RemoveLooseGameplayTag(DFGameplayTags::Cell_State_Free);
+	RemoveLooseGameplayTag(DFGameplayTags::Cell_State_Pending);
+	RemoveLooseGameplayTag(DFGameplayTags::Cell_State_Working);
 
 	// 새로운 상태 추가
 	AddLooseGameplayTag(NewStateTag);
@@ -49,17 +50,17 @@ void UDFAbilitySystemComponent::AddInitialCellStateTags(const FGameplayTagContai
 
 FGameplayTag UDFAbilitySystemComponent::GetCurrentCellStateTag() const
 {
-	if (HasCellState(FGameplayTag::RequestGameplayTag("Cell.State.Working")))
+	if (HasCellState(DFGameplayTags::Cell_State_Working))
 	{
-		return FGameplayTag::RequestGameplayTag("Cell.State.Working");
+		return DFGameplayTags::Cell_State_Working;
 	}
-	if (HasCellState(FGameplayTag::RequestGameplayTag("Cell.State.Pending")))
+	if (HasCellState(DFGameplayTags::Cell_State_Pending))
 	{
-		return FGameplayTag::RequestGameplayTag("Cell.State.Pending");
+		return DFGameplayTags::Cell_State_Pending;
 	}
-	if (HasCellState(FGameplayTag::RequestGameplayTag("Cell.State.Free")))
+	if (HasCellState(DFGameplayTags::Cell_State_Free))
 	{
-		return FGameplayTag::RequestGameplayTag("Cell.State.Free");
+		return DFGameplayTags::Cell_State_Free;
 	}
 	
 	return FGameplayTag();

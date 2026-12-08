@@ -48,10 +48,6 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Car")
 	ADFVehicleBase* SupplyVehicle;
 
-	// 차체를 부착시킬 AGV 참조.
-	//UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Car")
-	//ADFAGV* TargetAGV;
-
 	UPROPERTY(VisibleAnywhere, Category = "Car")
 	float Distance;
 

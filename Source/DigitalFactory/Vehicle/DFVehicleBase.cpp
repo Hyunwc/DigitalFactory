@@ -3,6 +3,7 @@
 #include "Vehicle/DFVehicleBase.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "DFGameplayTags.h"
 
 ADFVehicleBase::ADFVehicleBase()
 {
@@ -26,10 +27,10 @@ ADFVehicleBase::ADFVehicleBase()
 	RightBackTire = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RightBackTire"));
 	RightBackTire->SetupAttachment(Chassis);
 
-	TireVisibleMap.Add(FGameplayTag::RequestGameplayTag("Vehicle.Tire.Front.Left"), LeftFrontTire);
-	TireVisibleMap.Add(FGameplayTag::RequestGameplayTag("Vehicle.Tire.Back.Left"), LeftBackTire);
-	TireVisibleMap.Add(FGameplayTag::RequestGameplayTag("Vehicle.Tire.Front.Right"), RightFrontTire);
-	TireVisibleMap.Add(FGameplayTag::RequestGameplayTag("Vehicle.Tire.Back.Right"), RightBackTire);
+	TireVisibleMap.Add(DFGameplayTags::Vehicle_Tire_Front_Left, LeftFrontTire);
+	TireVisibleMap.Add(DFGameplayTags::Vehicle_Tire_Back_Left, LeftBackTire);
+	TireVisibleMap.Add(DFGameplayTags::Vehicle_Tire_Front_Right, RightFrontTire);
+	TireVisibleMap.Add(DFGameplayTags::Vehicle_Tire_Back_Right, RightBackTire);
 }
 
 

@@ -1,6 +1,5 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "GAS/GA/AT/DFAT_MoveActorToLocation.h"
 #include "GameFramework/Actor.h"
 #include "Curves/CurveFloat.h"
@@ -109,7 +108,6 @@ void UDFAT_MoveActorToLocation::TickTask(float DeltaTime)
 		}
 
 		// 액터 위치 업데이트
-
 		TargetActor->SetActorLocation(NewLocation);
 	}
 }
@@ -117,11 +115,6 @@ void UDFAT_MoveActorToLocation::TickTask(float DeltaTime)
 void UDFAT_MoveActorToLocation::GetLifetimeReplicatedProps(TArray< FLifetimeProperty >& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-	//DOREPLIFETIME(UDFAT_MoveActorToLocation, StartLocation);
-	//DOREPLIFETIME(UDFAT_MoveActorToLocation, TargetLocation);
-	//DOREPLIFETIME(UDFAT_MoveActorToLocation, DurationOfMovement);
-	//DOREPLIFETIME(UDFAT_MoveActorToLocation, LerpCurve);
-	//DOREPLIFETIME(UDFAT_MoveActorToLocation, LerpCurveVector);
 }
 
 void UDFAT_MoveActorToLocation::OnDestroy(bool AbilityIsEnding)

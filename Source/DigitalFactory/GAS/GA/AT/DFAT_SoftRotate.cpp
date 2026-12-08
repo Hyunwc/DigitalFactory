@@ -1,6 +1,5 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "GAS/GA/AT/DFAT_SoftRotate.h"
 #include "GameFramework/Actor.h"
 #include "Curves/CurveFloat.h"
@@ -54,22 +53,6 @@ void UDFAT_SoftRotate::TickTask(float DeltaTime)
 	FRotator NewRot = FMath::Lerp(StartRotation, TargetRotation, Alpha);
 	ControlRigComponent->SetControlRotator(TargetControlName, NewRot, EControlRigComponentSpace::WorldSpace);
 
-	//FName EndCtrl = TEXT("Robot1_End_ctrl");
-	//FTransform ATrs = ControlRigComponent->GetControlTransform(TargetControlName, EControlRigComponentSpace::WorldSpace);
-	//FTransform ETrs = ControlRigComponent->GetControlTransform(EndCtrl, EControlRigComponentSpace::WorldSpace);
-
-
-	//FVector NewLocation = FMath::Lerp(CurrentTransform.GetLocation(), TargetActor->GetActorLocation(), Alpha);
-	//FVector NewLocation = ETrs.GetLocation();
-	//UE_LOG(LogTemp, Warning, TEXT("AT_Target : NewLocation X : %f, Y : %f, Z : %f"),
-	//	NewLocation.X, NewLocation.Y, NewLocation.Z);
-	//FQuat NewQuat = FQuat::Slerp(CurrentTransform.GetRotation(), TargetActor->GetActorQuat(), Alpha).GetNormalized();
-	//
-	//FTransform NewTransform(NewQuat, NewLocation, FVector(1.0f, 1.0f, 1.0f));
-	//ControlRigComponent->SetControlTransform(EffectorControlName, NewTransform, EControlRigComponentSpace::WorldSpace);
-	//FVector ELoc = ControlRigComponent->GetControlTransform(TEXT("Robot1_End_ctrl"), EControlRigComponentSpace::WorldSpace).GetLocation();
-	//UE_LOG(LogTemp, Warning, TEXT("GA_Rotate : ETrs X : %f, Y : %f, Z : %f"),
-	//	ETrs.GetLocation().X, ETrs.GetLocation().Y, ETrs.GetLocation().Z);
 	if (Alpha >= 1.0f)
 	{
 		OnFinishedRotate.Broadcast(NewRot);

@@ -6,6 +6,7 @@
 #include "GAS/DFAbilitySystemComponent.h"
 #include "Robot/DFRobotArm.h"
 #include "Components/StaticMeshComponent.h"
+#include "DFGameplayTags.h"
 
 ADFTrimCell::ADFTrimCell()
 {
@@ -20,76 +21,41 @@ ADFTrimCell::ADFTrimCell()
 
 void ADFTrimCell::StartWork(ADFAGV* TargetAGV)
 {
-	// 비어 있어서 굳이 Super 호출 필요x. 나중에 CellBase에 로직추가될거 고려해서 일단 주석 처리
-	//Super::StartWork(TargetAGV);
-
-	if (LeftRobotArm && RightRobotArm)
+	// CellBase::StartWork는 비어 있으므로 Super 호출 생략
+	if (!LeftRobotArm || !RightRobotArm)
 	{
-		UE_LOG(LogTemp, Log, TEXT("트림셀 : 구독할게요"));
-		LeftRobotArm->OnRobotArmFinished.RemoveDynamic(this, &ADFTrimCell::OnFinishTrimCellWork);
-		LeftRobotArm->OnRobotArmFinished.AddDynamic(this, &ADFTrimCell::OnFinishTrimCellWork);
-		//LeftRobotArm->OnReadyTireSpawn.AddDynamic(this, &ADFTrimCell::HandleTireSpawn);
-		//RightRobotArm->OnRobotArmFinished.AddDynamic(this, &ADFTrimCell::OnFinishTrimCellWork);
-		//RightRobotArm->OnReadyTireSpawn.AddDynamic(this, &ADFTrimCell::HandleTireSpawn);
+		UE_LOG(LogTemp, Error, TEXT("%s : 로봇암이 지정되지 않았습니다"), *GetName());
+		return;
 	}
 
-	LeftRobotArm->StartRobotArmAbility();
-	RightRobotArm->StartRobotArmAbility();
+	// 셀 완료는 왼쪽 로봇암 완료 신호를 기준으로 처리
+	LeftRobotArm->OnRobotArmFinished.RemoveDynamic(this, &ADFTrimCell::OnFinishTrimCellWork);
+	LeftRobotArm->OnRobotArmFinished.AddDynamic(this, &ADFTrimCell::OnFinishTrimCellWork);
+
+	// 어빌리티가 TargetAGV를 참조하므로 시작 전에 먼저 지정
 	LeftRobotArm->TargetAGV = TargetAGV;
 	RightRobotArm->TargetAGV = TargetAGV;
-	
-	// 어빌리티 활성화
-	//if (DFASC && CellWorkAbilityClass)
-	//{
-	//	FGameplayAbilitySpecHandle AbilityHandle = DFASC->GiveAbility(
-	//		FGameplayAbilitySpec(CellWorkAbilityClass, 1, 0, this)
-	//	);
-	//
-	//	if (AbilityHandle.IsValid())
-	//	{
-	//		DFASC->TryActivateAbility(AbilityHandle);
-	//	}
-	//	else
-	//	{
-	//		UE_LOG(LogTemp, Warning, TEXT("Failde to give or activate %s Ability to %s"),
-	//			*CellWorkAbilityClass->GetName(), *GetName());
-	//	}
-	//}
+	LeftRobotArm->StartRobotArmAbility();
+	RightRobotArm->StartRobotArmAbility();
 }
 
 void ADFTrimCell::OnFinishTrimCellWork(FGameplayTag Tag, bool bFinished)
 {
-	if (Tag.MatchesTag(FGameplayTag::RequestGameplayTag("RobotArm.Type.Left")))
+	if (Tag.MatchesTag(DFGameplayTags::RobotArm_Type_Left))
 	{
-		// 음.. 굳이 필요 없는 로직이였는데 일단 테스트
 		bLeftRobotArmFinished = bFinished;
 	}
-	else if (Tag.MatchesTag(FGameplayTag::RequestGameplayTag("RobotArm.Type.Right")))
+	else if (Tag.MatchesTag(DFGameplayTags::RobotArm_Type_Right))
 	{
-		// 음.. 굳이 필요 없는 로직이였는데 일단 테스트
 		bRightRobotArmFinished = bFinished;
 	}
 
-	UE_LOG(LogTemp, Warning, TEXT("트림셀 : 수고했어 로봇암아"));
+	UE_LOG(LogTemp, Log, TEXT("%s : 로봇암 작업 완료"), *GetName());
 
-	UE_LOG(LogTemp, Log, TEXT("트림셀 : 여기 들어오니?"));
-	this->GetDFAbilitySystemComponent()->SetCellState(FGameplayTag::RequestGameplayTag("Cell.State.Free"));
+	if (DFASC)
+	{
+		DFASC->SetCellState(DFGameplayTags::Cell_State_Free);
+	}
 
 	OnCellWorkComplete.Broadcast(this);
-	if (bLeftRobotArmFinished && bRightRobotArmFinished)
-	{
-	}
-}
-
-void ADFTrimCell::HandleTireSpawn(FGameplayTag Tag)
-{
-	//UE_LOG(LogTemp, Log, TEXT("트림셀 : 타이어 스폰시켜놓을게!"));
-	//if (Tag.MatchesTag(FGameplayTag::RequestGameplayTag("RobotArm.Type.Left")))
-	//{
-	//	LeftTireSpawn();
-	//}
-	//else if (Tag.MatchesTag(FGameplayTag::RequestGameplayTag("RobotArm.Type.Right")))
-	//{
-	//	RightTireSpawn();
-	//}
 }

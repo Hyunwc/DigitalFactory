@@ -11,7 +11,6 @@
 ADFSupplyCell::ADFSupplyCell()
 {
 	PrimaryActorTick.bCanEverTick = true;
-	//CellWorkAbilityClass = UDFGA_SimpleTimerWork::StaticClass();
 	SpawnComp = CreateDefaultSubobject<USceneComponent>(TEXT("SpawnComp"));
 	SpawnComp->SetupAttachment(Root);
 
@@ -36,11 +35,8 @@ void ADFSupplyCell::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	//UE_LOG(LogTemp, Log, TEXT("SupplyCell : 차체 옮기기 시작할게!"));
 	if (SupplyVehicle)
 	{
-		//const float SplineLength = Spline->GetSplineLength();
-
 		// 거리 업데이트
 		Distance += MoveSpeed * DeltaTime;
 		FVector NewLocation = Spline->GetLocationAtDistanceAlongSpline(Distance, ESplineCoordinateSpace::World);
@@ -51,6 +47,8 @@ void ADFSupplyCell::Tick(float DeltaTime)
 		// 끝 도달시
 		if (Distance > Spline->GetSplineLength())
 		{
+			// 끝 도달 알림은 한 번만 보내도록 Tick을 멈춤 (InitCellData에서 다시 초기화)
+			SetActorTickEnabled(false);
 			OnVehicleSplineEnd.Broadcast();
 		}
 	}
@@ -60,32 +58,7 @@ void ADFSupplyCell::StartWork(ADFAGV* TargetAGV)
 {
 	Super::StartWork(TargetAGV);
 
-	// 어빌리티 활성화
-	if (DFASC && CellWorkAbilityClass)
-	{
-		FGameplayAbilitySpec* Spec = DFASC->FindAbilitySpecFromClass(CellWorkAbilityClass);
-		FGameplayAbilitySpecHandle AbilityHandle;
-
-		if (!Spec)
-		{
-			AbilityHandle = DFASC->GiveAbility(
-				FGameplayAbilitySpec(CellWorkAbilityClass, 1, 0, this));
-		}
-		else
-		{
-			AbilityHandle = Spec->Handle;
-		}
-
-		if (AbilityHandle.IsValid())
-		{
-			DFASC->TryActivateAbility(AbilityHandle);
-		}
-		else
-		{
-			UE_LOG(LogTemp, Warning, TEXT("Failde to give or activate %s Ability to %s"),
-				*CellWorkAbilityClass->GetName(), *GetName());
-		}
-	}
+	ActivateCellWorkAbility();
 }
 
 void ADFSupplyCell::SpawnVehicle()
@@ -102,8 +75,3 @@ void ADFSupplyCell::InitCellData()
 	Distance = 0.0f;
 	SetActorTickEnabled(false);
 }
-
-//void ADFSupplyCell::AttachVehicle()
-//{
-//	SetActorTickEnabled(false);
-//}

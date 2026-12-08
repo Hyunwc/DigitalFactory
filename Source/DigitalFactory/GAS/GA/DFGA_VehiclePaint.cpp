@@ -7,6 +7,7 @@
 #include "Materials/MaterialInstance.h"
 #include "GAS/DFAbilitySystemComponent.h"
 #include "GameplayTagContainer.h"
+#include "DFGameplayTags.h"
 
 UDFGA_VehiclePaint::UDFGA_VehiclePaint()
 {
@@ -23,16 +24,19 @@ void UDFGA_VehiclePaint::ActivateAbility(const FGameplayAbilitySpecHandle Handle
 
 	// 셀 참조 
 	OwningCell = Cast<ADFCellBase>(ActorInfo->OwnerActor.Get());
-	if (OwningCell && OwningCell->GetDFAbilitySystemComponent())
+	if (!OwningCell || !OwningCell->GetDFAbilitySystemComponent())
 	{
-		OwningCell->GetDFAbilitySystemComponent()->SetCellState(FGameplayTag::RequestGameplayTag("Cell.State.Working"));
-		UE_LOG(LogTemp, Log, TEXT("GA_Paint : 도색 작업 시작할게요!!"));
+		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
+		return;
 	}
+
+	OwningCell->GetDFAbilitySystemComponent()->SetCellState(DFGameplayTags::Cell_State_Working);
+	UE_LOG(LogTemp, Log, TEXT("GA_Paint : 도색 작업 시작할게요!!"));
 
 	// 타겟 AGV 참조
 	TargetAGV = OwningCell->WorkingAGV;
 
-	// TODO : 블루프린트에서 로직짜기
+	// 도색 로직은 블루프린트에서 진행
 	K2_ActivateAbility();
 }
 

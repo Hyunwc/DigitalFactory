@@ -18,11 +18,3 @@ ADFTire::ADFTire()
 	bCombined = false;
 }
 
-void ADFTire::BeginPlay()
-{
-	Super::BeginPlay();
-	
-}
-
-
-

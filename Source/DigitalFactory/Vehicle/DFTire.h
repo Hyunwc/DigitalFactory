@@ -17,9 +17,6 @@ class DIGITALFACTORY_API ADFTire : public AActor
 public:	
 	ADFTire();
 
-protected:
-	virtual void BeginPlay() override;
-
 public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	USceneComponent* Root;

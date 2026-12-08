@@ -12,6 +12,7 @@
 #include "GameplayTagContainer.h"
 #include "GAS/DFAbilitySystemComponent.h"
 #include "Robot/DFAGV.h"
+#include "DFGameplayTags.h"
 
 ADFAIController::ADFAIController()
 {
@@ -26,8 +27,6 @@ ADFAIController::ADFAIController()
 	{
 		BTAsset = BTAssetRef.Object;
 	}
-
-	//bEnableCrowdAvoidance = true;
 
 	bEnableCrowdAvoidance = false;
 	AvoidanceRangeMultiplier = 1.0f;
@@ -58,22 +57,8 @@ void ADFAIController::RunAI()
 		ADFAGV* CurrentAGV = Cast<ADFAGV>(GetPawn());
 		if (CurrentAGV)
 		{
-			CurrentAGV->SetAGVPhaseTag(FGameplayTag::RequestGameplayTag(TEXT("AGV.Phase.Supply")));
+			CurrentAGV->SetAGVPhaseTag(DFGameplayTags::AGV_Phase_Supply);
 		}
-
-		//CurrentAGV = nullptr;
-		// 다음 작업할 단계 미리 설정
-		//Blackboard->SetValueAsName(BBKEY_CURRENTPHASE, FGameplayTag::RequestGameplayTag("AGV.Phase.Supply").GetTagName());
-
-		// 월드에 모든 Cell Free 상태로
-		//for (TActorIterator<ADFCellBase> It(GetWorld()); It; ++It)
-		//{
-		//	ADFCellBase* CurrentCell = *It;
-		//	if (IsValid(CurrentCell->GetDFAbilitySystemComponent()))
-		//	{
-		//		CurrentCell->GetDFAbilitySystemComponent()->SetCellState(FGameplayTag::RequestGameplayTag("Cell.State.Free"));
-		//	}
-		//}
 
 		bool RunResult = RunBehaviorTree(BTAsset);
 		ensure(RunResult);
@@ -107,15 +92,13 @@ void ADFAIController::OnPossess(APawn* InPawn)
 			CrowdComp->SetGroupsToIgnore(0);
 		}
 	}
-	//RunAI();
-	//RunAI();
 }
 
 void ADFAIController::BeginPlay()
 {
 	Super::BeginPlay();
 
-	//// Crowd Avoidance 설정
+	// Crowd Avoidance 설정
 	if (bEnableCrowdAvoidance)
 	{
 		if (UCrowdFollowingComponent* CrowdComp = Cast<UCrowdFollowingComponent>(GetPathFollowingComponent()))

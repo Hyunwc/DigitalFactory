@@ -9,7 +9,6 @@ UDFGA_ReturnToHome::UDFGA_ReturnToHome()
 {
 	InstancingPolicy = EGameplayAbilityInstancingPolicy::InstancedPerActor;
 	EControl = FName("Robot1_End_ctrl");
-	//AControl = FName("Robot1_A_ctrl");
 }
 
 void UDFGA_ReturnToHome::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
@@ -21,6 +20,11 @@ void UDFGA_ReturnToHome::ActivateAbility(const FGameplayAbilitySpecHandle Handle
 	}
 
 	Owner = Cast<ADFRobotArm>(ActorInfo->AvatarActor);
+	if (!Owner)
+	{
+		EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
+		return;
+	}
 
 	RigComp = Owner->GetComponentByClass<UControlRigComponent>();
 
@@ -34,12 +38,12 @@ void UDFGA_ReturnToHome::EndAbility(const FGameplayAbilitySpecHandle Handle, con
 
 void UDFGA_ReturnToHome::OnEndReturnToHomeFinished(FTransform HomeTransform)
 {
-	RigComp->SetControlTransform(EControl, HomeTransform, EControlRigComponentSpace::WorldSpace);
+	if (RigComp)
+	{
+		RigComp->SetControlTransform(EControl, HomeTransform, EControlRigComponentSpace::WorldSpace);
+	}
 
-	UE_LOG(LogTemp, Log, TEXT("GA_Return End : 우와 복귀 완료!"));
-
-	UE_LOG(LogTemp, Warning, TEXT("GA_Return End : End의 최종 복귀위치 X : %f, Y : %f, Z : %f")
-		, HomeTransform.GetLocation().X, HomeTransform.GetLocation().Y, HomeTransform.GetLocation().Z);
+	UE_LOG(LogTemp, Log, TEXT("GA_Return : 복귀 완료"));
 
 	if (Owner)
 	{
@@ -47,14 +51,4 @@ void UDFGA_ReturnToHome::OnEndReturnToHomeFinished(FTransform HomeTransform)
 	}
 
 	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);
-
 }
-
-//void UDFGA_ReturnToHome::OnAReturnToHomeFinished(FRotator HomeRotation)
-//{
-//	RigComp->SetControlRotator(AControl, HomeRotation, EControlRigComponentSpace::WorldSpace);
-//	UE_LOG(LogTemp, Log, TEXT("GA_Return A : 우와 복귀 완료!"));
-//	UE_LOG(LogTemp, Warning, TEXT("GA_Return A : A의 최종 복귀위치 X : %f, Y : %f, Z : %f")
-//		, HomeRotation.Pitch, HomeRotation.Yaw, HomeRotation.Roll);
-//}
-

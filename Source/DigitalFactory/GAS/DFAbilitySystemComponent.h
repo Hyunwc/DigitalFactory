@@ -20,8 +20,6 @@ public:
 	UDFAbilitySystemComponent();
 
 public:
-	//UPROPERTY(EditAnywhere, Category = "GAS")
-	//FGameplayTagContainer CellStateTag;
 
 	UPROPERTY(BlueprintAssignable, Category = "GAS")
 	FOnCellStateChanged OnCellStateChanged;

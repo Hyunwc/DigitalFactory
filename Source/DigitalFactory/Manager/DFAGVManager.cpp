@@ -4,17 +4,16 @@
 #include "Robot/DFAGV.h"
 #include "AI/DFAIController.h"
 #include "DFStruct.h"
+#include "DFGameplayTags.h"
 
 ADFAGVManager::ADFAGVManager()
 {
 	PrimaryActorTick.bCanEverTick = false;
-
 }
 
 void ADFAGVManager::BeginPlay()
 {
 	Super::BeginPlay();
-	
 }
 
 void ADFAGVManager::CommandWork()
@@ -24,34 +23,32 @@ void ADFAGVManager::CommandWork()
 	for (ADFAGV* AGV : AGVList)
 	{
 		// 하나라도 찾으면 루프 탈출
-		if (AGV->AGVPhaseTag.MatchesTag(FGameplayTag::RequestGameplayTag("AGV.Phase.Idle")))
+		if (AGV && AGV->AGVPhaseTag.MatchesTag(DFGameplayTags::AGV_Phase_None))
 		{
-			UE_LOG(LogTemp, Log, TEXT("AGVManager : 대기중인애 찾았다!"));
 			Target = AGV;
 			break;
 		}
 	}
 
-	if (Target)
+	if (!Target)
 	{
-		if (ADFAIController* AGVAICon = Cast<ADFAIController>(Target->GetController()))
-		{
-			AGVAICon->RunAI();
-		}
-		else
-		{
-			UE_LOG(LogTemp, Error, TEXT("AGVManager : AICon이 유효하지가 않아"));
-		}
+		UE_LOG(LogTemp, Error, TEXT("AGVManager : 대기중인 AGV가 없습니다"));
+		return;
+	}
+
+	if (ADFAIController* AGVAICon = Cast<ADFAIController>(Target->GetController()))
+	{
+		AGVAICon->RunAI();
 	}
 	else
 	{
-		UE_LOG(LogTemp, Error, TEXT("AGVManager : Target이 유효하지가 않아"));
+		UE_LOG(LogTemp, Error, TEXT("AGVManager : AICon이 유효하지가 않아"));
 	}
 }
 
 void ADFAGVManager::StartOrder(FDFOrderSpec Spec)
 {
-	int32 AssignedCount = 0; 
+	int32 AssignedCount = 0;
 
 	for (ADFAGV* AGV : AGVList)
 	{
@@ -62,7 +59,7 @@ void ADFAGVManager::StartOrder(FDFOrderSpec Spec)
 		}
 
 		// 대기중인 것을 찾아
-		if (AGV && AGV->AGVPhaseTag.MatchesTag(FGameplayTag::RequestGameplayTag("AGV.Phase.None")))
+		if (AGV && AGV->AGVPhaseTag.MatchesTag(DFGameplayTags::AGV_Phase_None))
 		{
 			// AGV에게 색상 할당
 			AGV->SetOrderColor(Spec.OrderColor);
@@ -78,24 +75,13 @@ void ADFAGVManager::StartOrder(FDFOrderSpec Spec)
 			}
 		}
 	}
-	
+
 	RenewalIdleAGVCount();
-	//int32 NewCount = GetIdleAGVCount();
-	//// 현재 대기중인 차량의 수를 보냄
-	//OnIdleAGVCount.Broadcast(NewCount);
 }
 
 void ADFAGVManager::RenewalIdleAGVCount()
 {
-	int32 Count = 0;
-
-	for (ADFAGV* AGV : AGVList)
-	{
-		if (AGV && AGV->AGVPhaseTag.MatchesTag(FGameplayTag::RequestGameplayTag("AGV.Phase.None")))
-		{
-			Count++;
-		}
-	}
+	const int32 Count = GetIdleAGVCount();
 
 	UE_LOG(LogTemp, Log, TEXT("AGVManager : 대기중인 AGV는 %d 대입니다"), Count);
 
@@ -105,10 +91,10 @@ void ADFAGVManager::RenewalIdleAGVCount()
 int32 ADFAGVManager::GetIdleAGVCount()
 {
 	int32 Count = 0;
-	
+
 	for (ADFAGV* AGV : AGVList)
 	{
-		if (AGV && AGV->AGVPhaseTag.MatchesTag(FGameplayTag::RequestGameplayTag("AGV.Phase.None")))
+		if (AGV && AGV->AGVPhaseTag.MatchesTag(DFGameplayTags::AGV_Phase_None))
 		{
 			Count++;
 		}
@@ -116,4 +102,3 @@ int32 ADFAGVManager::GetIdleAGVCount()
 
 	return Count;
 }
-
