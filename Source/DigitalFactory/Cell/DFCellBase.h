@@ -125,4 +125,8 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void SetCellWorkingAGV(ADFAGV* NewAGV);
 
+protected:
+	// CellWorkAbilityClass를 (필요 시 부여 후) 활성화. 성공 여부 반환
+	bool ActivateCellWorkAbility();
+
 };

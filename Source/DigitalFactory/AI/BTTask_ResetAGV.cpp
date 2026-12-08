@@ -2,10 +2,12 @@
 
 
 #include "AI/BTTask_ResetAGV.h"
+#include "AI/DFAI.h"
 #include "Robot/DFAGV.h"
 #include "AIController.h"
 #include "Manager/DFAGVManager.h"
 #include "Kismet/GameplayStatics.h"
+#include "DFGameplayTags.h"
 
 UBTTask_ResetAGV::UBTTask_ResetAGV()
 {
@@ -15,20 +17,18 @@ UBTTask_ResetAGV::UBTTask_ResetAGV()
 
 EBTNodeResult::Type UBTTask_ResetAGV::ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
 {
-	ADFAGV* AGV = Cast<ADFAGV>(OwnerComp.GetAIOwner()->GetPawn());
+	ADFAGV* AGV = DFAI::GetControlledPawn<ADFAGV>(OwnerComp);
 	if (!AGV)
 	{
 		return EBTNodeResult::Failed;
 	}
 
-	AGV->SetAGVPhaseTag(FGameplayTag::RequestGameplayTag("AGV.Phase.None"));
-	AGV->SetAGVStateTag(FGameplayTag::RequestGameplayTag("AGV.State.Idle"));
+	AGV->SetAGVPhaseTag(DFGameplayTags::AGV_Phase_None);
+	AGV->SetAGVStateTag(DFGameplayTags::AGV_State_Idle);
 	AGV->SetOrderColor(FLinearColor(0, 0, 0, 0));
 
 	// 매니저의 GetIdleCount 호출시켜서 작업가능한 수량 갱신
-	TArray<AActor*> FoundActors;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ADFAGVManager::StaticClass(), FoundActors);
-	if (ADFAGVManager* Manager = Cast<ADFAGVManager>(FoundActors[0]))
+	if (ADFAGVManager* Manager = Cast<ADFAGVManager>(UGameplayStatics::GetActorOfClass(GetWorld(), ADFAGVManager::StaticClass())))
 	{
 		Manager->RenewalIdleAGVCount();
 	}

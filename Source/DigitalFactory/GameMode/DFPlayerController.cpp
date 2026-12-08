@@ -25,25 +25,30 @@ void ADFPlayerController::BeginPlay()
 	// 순회하면서 CameraMap에 추가한다.
 	for (AActor* Actor : FoundCameras)
 	{
-		ADFCameraActor* Camera = Cast<ADFCameraActor>(Actor);
-
-		CameraMap.Add(Camera->CameraTag, Camera);
+		if (ADFCameraActor* Camera = Cast<ADFCameraActor>(Actor))
+		{
+			CameraMap.Add(Camera->CameraTag, Camera);
+		}
 	}
 
-	//SwitchCamera(TEXT("Main"));
-	SetViewTarget(CameraMap.FindRef(TEXT("Main")));
+	if (ADFCameraActor* MainCamera = CameraMap.FindRef(TEXT("Main")))
+	{
+		SetViewTarget(MainCamera);
+	}
 }
 
 void ADFPlayerController::SwitchCamera(FName CameraTag)
 {
-	if (CameraMap.Num() == 0)
+	// 넘겨 받은 키랑 일치하는 Value(카메라)를 찾아서 체인지
+	ADFCameraActor* NewCamera = CameraMap.FindRef(CameraTag);
+	if (!NewCamera)
 	{
+		UE_LOG(LogTemp, Warning, TEXT("DFPlayerController : %s 카메라를 찾을 수 없습니다"), *CameraTag.ToString());
 		return;
 	}
 
-	// 넘겨 받은 키랑 일치하는 Value(카메라)를 찾아서 체인지
-	SetViewTargetWithBlend(CameraMap.FindRef(CameraTag), 0.0f);
+	SetViewTargetWithBlend(NewCamera, 0.0f);
 
 	// 시점이 바꼈다는 것을 구독자에게 알림
-	OnCameraViewChanged.Broadcast(CameraMap.FindRef(CameraTag)->DisplayName);
+	OnCameraViewChanged.Broadcast(NewCamera->DisplayName);
 }

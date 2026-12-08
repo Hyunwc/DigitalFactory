@@ -35,8 +35,6 @@ protected:
 public:	
 	virtual void Tick(float DeltaTime) override;
 
-	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
-
 public:
 	// 로봇암의 루트
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")

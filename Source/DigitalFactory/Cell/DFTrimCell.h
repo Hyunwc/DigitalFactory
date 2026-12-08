@@ -54,7 +54,4 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
 	void RightTireSpawn();
 
-	// 타이어 스폰을 준비해라고 알림받을 콜백
-	UFUNCTION()
-	void HandleTireSpawn(FGameplayTag Tag);
 };

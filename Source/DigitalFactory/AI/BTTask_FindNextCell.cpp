@@ -1,6 +1,5 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "AI/BTTask_FindNextCell.h"
 #include "BehaviorTree/BlackboardData.h"
 #include "BehaviorTree/BlackboardComponent.h"
@@ -32,7 +31,11 @@ EBTNodeResult::Type UBTTask_FindNextCell::ExecuteTask(UBehaviorTreeComponent& Ow
 	}
 
 	// 만약 목적지가 없다면
-	ADFAGV* AGV = Cast<ADFAGV>(OwnerComp.GetAIOwner()->GetPawn());
+	ADFAGV* AGV = DFAI::GetControlledPawn<ADFAGV>(OwnerComp);
+	if (!AGV)
+	{
+		return EBTNodeResult::Failed;
+	}
 	
 	if (AGV->AGVPhaseTag.MatchesTag(DFGameplayTags::AGV_Phase_None))
 	{
@@ -85,8 +88,6 @@ EBTNodeResult::Type UBTTask_FindNextCell::ExecuteTask(UBehaviorTreeComponent& Ow
 
 		return EBTNodeResult::Failed;
 	}
-
-	//return EBTNodeResult::InProgress;
 }
 
 FGameplayTag UBTTask_FindNextCell::GetCellTypeTagsForPhase(const FGameplayTag& AGVPhaseTag) const

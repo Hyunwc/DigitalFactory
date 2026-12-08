@@ -1,7 +1,7 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "AI/BTTask_AGVMoveTo.h"
+#include "AI/DFAI.h"
 #include "Robot/DFAGV.h"
 #include "AIController.h"
 #include "DFGameplayTags.h"
@@ -14,7 +14,7 @@ UBTTask_AGVMoveTo::UBTTask_AGVMoveTo()
 
 EBTNodeResult::Type UBTTask_AGVMoveTo::ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
 {
-	ADFAGV* AGV = Cast<ADFAGV>(OwnerComp.GetAIOwner()->GetPawn());
+	ADFAGV* AGV = DFAI::GetControlledPawn<ADFAGV>(OwnerComp);
 	if (!AGV)
 	{
 		return EBTNodeResult::Failed;
@@ -24,7 +24,6 @@ EBTNodeResult::Type UBTTask_AGVMoveTo::ExecuteTask(UBehaviorTreeComponent& Owner
 	if (!AGV->AGVPhaseTag.MatchesTag(DFGameplayTags::AGV_Phase_None))
 	{
 		AGV->SetAGVStateTag(DFGameplayTags::AGV_State_Move);
-		//AGV->SetAGVStateTag(FGameplayTag::RequestGameplayTag("AGV.State.Return"));
 	}
 
 	return Super::ExecuteTask(OwnerComp, NodeMemory);

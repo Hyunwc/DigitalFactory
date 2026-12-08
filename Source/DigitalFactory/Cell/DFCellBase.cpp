@@ -9,6 +9,7 @@
 #include "Abilities/GameplayAbility.h"
 #include "Robot/DFAGV.h"
 #include "GAS/DFAbilitySystemComponent.h"
+#include "DFGameplayTags.h"
 
 ADFCellBase::ADFCellBase()
 {
@@ -27,17 +28,12 @@ ADFCellBase::ADFCellBase()
 
 	DFASC = CreateDefaultSubobject<UDFAbilitySystemComponent>(TEXT("DFS"));
 
-	CellStateTag = FGameplayTag::RequestGameplayTag("Cell.State.Free");
+	CellStateTag = DFGameplayTags::Cell_State_Free;
 }
 
 void ADFCellBase::BeginPlay()
 {
 	Super::BeginPlay();
-
-	//if (ASC)
-	//{
-	//	UE_LOG(LogTemp, Log, TEXT("Cell : ASC 잘 부착되었습니다"));
-	//}
 
 	if (DFASC)
 	{
@@ -49,7 +45,6 @@ void ADFCellBase::BeginPlay()
 
 UAbilitySystemComponent* ADFCellBase::GetAbilitySystemComponent() const
 {
-	//return ASC;
 	return DFASC;
 }
 
@@ -60,6 +55,34 @@ UDFAbilitySystemComponent* ADFCellBase::GetDFAbilitySystemComponent() const
 
 void ADFCellBase::StartWork(ADFAGV* TargetAGV)
 {
+}
+
+bool ADFCellBase::ActivateCellWorkAbility()
+{
+	if (!DFASC || !CellWorkAbilityClass)
+	{
+		return false;
+	}
+
+	// 이미 부여된 스펙이 있으면 재사용하고, 없을 때만 새로 부여
+	FGameplayAbilitySpecHandle AbilityHandle;
+	if (const FGameplayAbilitySpec* Spec = DFASC->FindAbilitySpecFromClass(CellWorkAbilityClass))
+	{
+		AbilityHandle = Spec->Handle;
+	}
+	else
+	{
+		AbilityHandle = DFASC->GiveAbility(FGameplayAbilitySpec(CellWorkAbilityClass, 1, 0, this));
+	}
+
+	if (!AbilityHandle.IsValid() || !DFASC->TryActivateAbility(AbilityHandle))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Failed to give or activate %s Ability to %s"),
+			*CellWorkAbilityClass->GetName(), *GetName());
+		return false;
+	}
+
+	return true;
 }
 
 void ADFCellBase::SetCellStateTag(FGameplayTag NewTag)

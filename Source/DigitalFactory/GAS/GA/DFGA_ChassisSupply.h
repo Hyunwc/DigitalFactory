@@ -52,8 +52,4 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Car")
 	FName SocketName;
 
-public:
-	UFUNCTION(BlueprintCallable)
-	void TestFunc();
-
 };

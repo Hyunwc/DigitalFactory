@@ -4,10 +4,10 @@
 #include "Manager/DFCellDataManager.h"
 #include "Cell/DFCellBase.h"
 #include "Kismet/GameplayStatics.h"
+#include "DFGameplayTags.h"
 
 void FWrapperCellArray::Sort()
 {
-	//TArray<ADFCellBase*> WrapperArray;
 	WrapperArray.Sort([](const ADFCellBase& A, const ADFCellBase& B) 
 		{
 			return A.CellPriority < B.CellPriority;
@@ -18,11 +18,11 @@ ADFCellDataManager::ADFCellDataManager()
 {
 	PrimaryActorTick.bCanEverTick = false;
 
-	CellMap.Add(FGameplayTag::RequestGameplayTag("Cell.Type.Supply"));
-	CellMap.Add(FGameplayTag::RequestGameplayTag("Cell.Type.Flexible"));
-	CellMap.Add(FGameplayTag::RequestGameplayTag("Cell.Type.Trim"));
-	CellMap.Add(FGameplayTag::RequestGameplayTag("Cell.Type.Inspection"));
-	CellMap.Add(FGameplayTag::RequestGameplayTag("Cell.Type.Load"));
+	CellMap.Add(DFGameplayTags::Cell_Type_Supply);
+	CellMap.Add(DFGameplayTags::Cell_Type_Flexible);
+	CellMap.Add(DFGameplayTags::Cell_Type_Trim);
+	CellMap.Add(DFGameplayTags::Cell_Type_Inspection);
+	CellMap.Add(DFGameplayTags::Cell_Type_Load);
 }
 
 void ADFCellDataManager::BeginPlay()
@@ -50,6 +50,11 @@ void ADFCellDataManager::BeginPlay()
 
 TArray<ADFCellBase*> ADFCellDataManager::GetCellArray(FGameplayTag CellTypeTag)
 {
-	return CellMap.Find(CellTypeTag)->WrapperArray;
+	if (const FWrapperCellArray* Found = CellMap.Find(CellTypeTag))
+	{
+		return Found->WrapperArray;
+	}
+
+	return TArray<ADFCellBase*>();
 }
 

@@ -4,8 +4,8 @@
 #include "GAS/GA/DFGA_RobotArmMasterAbility.h"
 #include "GAS/DFAbilitySystemComponent.h"
 #include "Robot/DFRobotArm.h"
-#include "GAS/GA/DFGA_SubAbilityBase.h"
 #include "Robot/DFAGV.h"
+#include "DFGameplayTags.h"
 
 UDFGA_RobotArmMasterAbility::UDFGA_RobotArmMasterAbility()
 {
@@ -27,7 +27,6 @@ void UDFGA_RobotArmMasterAbility::ActivateAbility(const FGameplayAbilitySpecHand
 
 	Owner->ActiveMaster = this; 
 
-	UE_LOG(LogTemp, Log, TEXT("마스터 : 드디어 발동 시작!"));
 
 	CurrentPhase = ERobotArmPhase::FindRotate;
 	NextAbility(); // 첫 번째 어빌리티 시작
@@ -87,45 +86,38 @@ void UDFGA_RobotArmMasterAbility::NextAbility()
 		return;
 	}
 
-	bool bActivated = DFASC->TryActivateAbility(TargetHandle);
-
-	if (!bActivated)
+	if (!DFASC->TryActivateAbility(TargetHandle))
 	{
 		UE_LOG(LogTemp, Warning, TEXT("마스터 : 서브 활성화 실패"));
-	}
-	else
-	{
-		UE_LOG(LogTemp, Warning, TEXT("마스터 : 서브 활성화 성공"));
 	}
 }
 
 void UDFGA_RobotArmMasterAbility::OnAbilityEnded()
 {
-	UE_LOG(LogTemp, Log, TEXT("마스터어빌리티 : 여기 들어오는건가"));
 
 	// 여기에 들어온다는 것은 뒷바퀴 결합하고 복귀했다는 뜻
 	if (CurrentPhase == ERobotArmPhase::ReturnToHome && 
-		Owner->PhaseTag.MatchesTag(FGameplayTag::RequestGameplayTag("RobotArm.CombinePhase.Finish")))
+		Owner->PhaseTag.MatchesTag(DFGameplayTags::RobotArm_CombinePhase_Finish))
 	{
 		// 여기서 완전히 종료
 		UE_LOG(LogTemp, Log, TEXT("마스터어빌리티 : 이제 완전 끝났으니까 신호를보내줄게"));
 		OnFinishTireAssembly.Broadcast(Owner->TypeTag, true);
-		Owner->PhaseTag = FGameplayTag::RequestGameplayTag("RobotArm.CombinePhase.Front");
+		Owner->PhaseTag = DFGameplayTags::RobotArm_CombinePhase_Front;
 		CurrentPhase = ERobotArmPhase::Finished;
 	}
 
 	if (CurrentPhase == ERobotArmPhase::CombineTire)
 	{
-		if (Owner->PhaseTag.MatchesTag(FGameplayTag::RequestGameplayTag("RobotArm.CombinePhase.Front")))
+		if (Owner->PhaseTag.MatchesTag(DFGameplayTags::RobotArm_CombinePhase_Front))
 		{
 			CurrentPhase = ERobotArmPhase::FindRotate;
-			Owner->PhaseTag = FGameplayTag::RequestGameplayTag("RobotArm.CombinePhase.Back");
+			Owner->PhaseTag = DFGameplayTags::RobotArm_CombinePhase_Back;
 		}
 		else
 		{
 			// 작업 완료한 상태
 			CurrentPhase = ERobotArmPhase::ReturnToHome;
-			Owner->PhaseTag = FGameplayTag::RequestGameplayTag("RobotArm.CombinePhase.Finish");
+			Owner->PhaseTag = DFGameplayTags::RobotArm_CombinePhase_Finish;
 		}
 	}
 	else
@@ -133,7 +125,6 @@ void UDFGA_RobotArmMasterAbility::OnAbilityEnded()
 		CurrentPhase = static_cast<ERobotArmPhase>(static_cast<uint8>(CurrentPhase) + 1);
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("마스터어빌리티 : 끝났으니 다음 어빌리티 발동해보자"));
 	NextAbility();
 }
 

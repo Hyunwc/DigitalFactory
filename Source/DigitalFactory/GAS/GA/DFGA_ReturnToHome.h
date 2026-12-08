@@ -34,15 +34,8 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "GAS")
 	FName EControl;
 
-	//UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "GAS")
-	//FName AControl;
-
 public:
 	// 콜백
 	UFUNCTION(BlueprintCallable)
 	void OnEndReturnToHomeFinished(FTransform HomeTransform);
-
-	//UFUNCTION(BlueprintCallable)
-	//void OnAReturnToHomeFinished(FRotator HomeRotation);
-
 };

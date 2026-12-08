@@ -28,27 +28,7 @@ void ADFLoadCell::StartWork(ADFAGV* TargetAGV)
 {
 	Super::StartWork(TargetAGV);
 
-	// 어빌리티 활성화
-	if (DFASC && CellWorkAbilityClass)
-	{
-		FGameplayAbilitySpec* Spec = DFASC->FindAbilitySpecFromClass(CellWorkAbilityClass);
-		FGameplayAbilitySpecHandle AbilityHandle;
-
-		if (!Spec)
-		{
-			AbilityHandle = DFASC->GiveAbility(
-				FGameplayAbilitySpec(CellWorkAbilityClass, 1, 0, this));
-		}
-		else
-		{
-			AbilityHandle = Spec->Handle;
-		}
-
-		if (AbilityHandle.IsValid())
-		{
-			DFASC->TryActivateAbility(AbilityHandle);
-		}
-	}
+	ActivateCellWorkAbility();
 }
 
 void ADFLoadCell::Tick(float DeltaTime)
@@ -57,8 +37,6 @@ void ADFLoadCell::Tick(float DeltaTime)
 
 	if (Vehicle)
 	{
-		//const float SplineLength = Spline->GetSplineLength();
-
 		// 거리 업데이트
 		Distance += MoveSpeed * DeltaTime;
 		FVector NewLocation = Spline->GetLocationAtDistanceAlongSpline(Distance, ESplineCoordinateSpace::World);
@@ -68,6 +46,8 @@ void ADFLoadCell::Tick(float DeltaTime)
 
 		if (Distance > Spline->GetSplineLength())
 		{
+			// 완료 알림은 한 번만 보내도록 Tick을 멈춤 (InitCellData에서 다시 초기화)
+			SetActorTickEnabled(false);
 			OnCompleteVehicleStatus.Broadcast(Vehicle->Color);
 			OnVehicleLoadComplete.Broadcast();
 		}

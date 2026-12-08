@@ -1,13 +1,11 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "Robot/DFRobotArm.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/SphereComponent.h"
 #include "ControlRigComponent.h"
-#include "AI/RobotArm/DFRobotArmAIController.h"
 #include "GAS/DFAbilitySystemComponent.h"
 #include "Abilities/GameplayAbility.h"
 #include "ControlRig.h"
@@ -19,9 +17,6 @@
 ADFRobotArm::ADFRobotArm()
 {
 	PrimaryActorTick.bCanEverTick = true;
-
-	//AIControllerClass = ADFRobotArmAIController::StaticClass();
-	//AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
 
 	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	RootComponent = Root;
@@ -74,11 +69,7 @@ void ADFRobotArm::BeginPlay()
 	if (ControlRigComponent)
 	{
 		EndHomeTransform = ControlRigComponent->GetControlTransform(EndEffectorName, EControlRigComponentSpace::WorldSpace);
-		//UE_LOG(LogTemp, Warning, TEXT("RobotArm : End의 복귀위치 X : %f, Y : %f, Z : %f")
-		//	, EndHomeTransform.GetLocation().X, EndHomeTransform.GetLocation().Y, EndHomeTransform.GetLocation().Z);
 		AHomeRotate = ControlRigComponent->GetControlRotator(RotatorName, EControlRigComponentSpace::WorldSpace);
-		//UE_LOG(LogTemp, Warning, TEXT("RobotArm : A의 복귀위치 X : %f, Y : %f, Z : %f")
-		//	, AHomeRotate.Pitch, AHomeRotate.Yaw, AHomeRotate.Roll);
 	}
 }
 
@@ -93,12 +84,6 @@ void ADFRobotArm::Tick(float DeltaTime)
 		// 이펙터 씬의 트랜스폼으로 설정
 		EffectorScene->SetWorldTransform(EffectorWorldTransform);
 	}
-}
-
-void ADFRobotArm::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
-{
-	Super::SetupPlayerInputComponent(PlayerInputComponent);
-
 }
 
 UDFAbilitySystemComponent* ADFRobotArm::GetDFAbilitySystemComponent()
@@ -119,17 +104,10 @@ void ADFRobotArm::StartRobotArmAbility()
 				// 기존 바인딩된 델리게이트 해제 후 구독
 				AttachGA->OnTargetAttachSucceed.RemoveDynamic(this, &ADFRobotArm::HandleAttachFinished);
 				AttachGA->OnTargetAttachSucceed.AddDynamic(this, &ADFRobotArm::HandleAttachFinished);
-				//if (AttachGA->OnTargetAttachSucceed.IsAlreadyBound(this, &ADFRobotArm::HandleAttachFinished))
-				//{
-				//	UE_LOG(LogTemp, Warning, TEXT("로봇암 : 타겟 델리게이트 바인딩 성공"));
-				//}
-				//else
-				//{
-				//	UE_LOG(LogTemp, Error, TEXT("로봇암 : 타겟 델리게이트 바인딩 실패"));
-				//}
 			}
 		}
 	}
+
 	if (DFASC && MasterSpecHandle.IsValid())
 	{
 		bool bActivated = DFASC->TryActivateAbility(MasterSpecHandle);
@@ -141,27 +119,9 @@ void ADFRobotArm::StartRobotArmAbility()
 		{
 			if (UDFGA_RobotArmMasterAbility* Master = Cast<UDFGA_RobotArmMasterAbility>(Spec->GetPrimaryInstance()))
 			{
-				bool bIsBound = Master->OnFinishTireAssembly.IsAlreadyBound(this, &ADFRobotArm::HandleAbilityFinished);
-
-				if (!bIsBound)
-				{
-					Master->OnFinishTireAssembly.RemoveDynamic(this, &ADFRobotArm::HandleAbilityFinished);
-					Master->OnFinishTireAssembly.AddDynamic(this, &ADFRobotArm::HandleAbilityFinished);
-					UE_LOG(LogTemp, Warning, TEXT("로봇암 : 델리게이트 바인딩 시도"));
-
-					if (Master->OnFinishTireAssembly.IsAlreadyBound(this, &ADFRobotArm::HandleAbilityFinished))
-					{
-						UE_LOG(LogTemp, Warning, TEXT("로봇암 : 델리게이트 바인딩 성공"));
-					}
-					else
-					{
-						UE_LOG(LogTemp, Error, TEXT("로봇암 : 델리게이트 바인딩 실패"));
-					}
-				}
-				else
-				{
-					UE_LOG(LogTemp, Warning, TEXT("로봇암 : 델리게이트가 이미 바인딩 되어있습니다"));
-				}
+				// 중복 바인딩 방지 후 구독
+				Master->OnFinishTireAssembly.RemoveDynamic(this, &ADFRobotArm::HandleAbilityFinished);
+				Master->OnFinishTireAssembly.AddDynamic(this, &ADFRobotArm::HandleAbilityFinished);
 			}
 		}
 

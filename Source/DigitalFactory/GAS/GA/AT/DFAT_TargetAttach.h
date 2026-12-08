@@ -91,10 +91,4 @@ protected:
 	// 각 Phase의 시작 시간
 	UPROPERTY()
 	float TimePhaseStarted;
-
-	//UPROPERTY()
-	//FVector CurrentMoveStartLocation;
-
-	//UPROPERTY()
-	//FTransform CurrentMoveTransform;
 };

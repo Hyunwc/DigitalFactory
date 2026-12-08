@@ -4,19 +4,13 @@
 #include "GAS/GA/DFGA_SimpleTimerWork.h"
 #include "Cell/DFCellBase.h"
 #include "GAS/DFAbilitySystemComponent.h"
+#include "DFGameplayTags.h"
 #include "TimerManager.h" 
 
 UDFGA_SimpleTimerWork::UDFGA_SimpleTimerWork()
 {
 	WorkDuration = 3.0f;
 	InstancingPolicy = EGameplayAbilityInstancingPolicy::InstancedPerActor; // 액터당 인스턴스 하나
-
-	//WorkStartingTagsToAdd.AddTag(FGameplayTag::RequestGameplayTag("Cell.State.Working"));
-	//WorkStartingTagsToRemove.AddTag(FGameplayTag::RequestGameplayTag("Cell.State.Free"));
-	//WorkStartingTagsToRemove.AddTag(FGameplayTag::RequestGameplayTag("Cell.State.Pending"));
-	//
-	//WorkEndingTagsToAdd.AddTag(FGameplayTag::RequestGameplayTag("Cell.State.Free"));
-	//WorkEndingTagsToRemove.AddTag(FGameplayTag::RequestGameplayTag("Cell.State.Working"));
 }
 
 void UDFGA_SimpleTimerWork::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
@@ -30,15 +24,16 @@ void UDFGA_SimpleTimerWork::ActivateAbility(const FGameplayAbilitySpecHandle Han
 
 	// 어빌리티를 발동시킨 셀 액터 참조
 	OwningCell = Cast<ADFCellBase>(ActorInfo->OwnerActor.Get());
-	if (OwningCell && OwningCell->GetDFAbilitySystemComponent())
+	if (!OwningCell || !OwningCell->GetDFAbilitySystemComponent())
 	{
-		// 작업 시작 태그 적용
-		OwningCell->GetDFAbilitySystemComponent()->SetCellState(FGameplayTag::RequestGameplayTag("Cell.State.Working"));
+		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
+		return;
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("%s : 일 시작할게요~"), *OwningCell->GetName());
+	// 작업 시작 태그 적용
+	OwningCell->GetDFAbilitySystemComponent()->SetCellState(DFGameplayTags::Cell_State_Working);
 
-	UE_LOG(LogTemp, Log, TEXT("[%s] Work Started on %s. Will Completre in %f seconds"),
+	UE_LOG(LogTemp, Log, TEXT("[%s] Work Started on %s. Will Complete in %f seconds"),
 		*GetName(), *OwningCell->GetName(), WorkDuration);
 
 	// 작업 타이머 시작
@@ -53,10 +48,12 @@ void UDFGA_SimpleTimerWork::EndAbility(const FGameplayAbilitySpecHandle Handle, 
 		return;
 	}
 
+	GetWorld()->GetTimerManager().ClearTimer(WorkTimerHandle);
+
 	// 작업 종료 태그 적용
 	if (OwningCell && OwningCell->GetDFAbilitySystemComponent())
 	{
-		OwningCell->GetDFAbilitySystemComponent()->SetCellState(FGameplayTag::RequestGameplayTag("Cell.State.Free"));
+		OwningCell->GetDFAbilitySystemComponent()->SetCellState(DFGameplayTags::Cell_State_Free);
 
 		// 작업이 완료되었음을 델리게이트를 통해 알림
 		OwningCell->OnCellWorkComplete.Broadcast(OwningCell);
@@ -67,11 +64,8 @@ void UDFGA_SimpleTimerWork::EndAbility(const FGameplayAbilitySpecHandle Handle, 
 
 void UDFGA_SimpleTimerWork::OnWorkCompleted()
 {
-	UE_LOG(LogTemp, Log, TEXT("[%s] Work Completed On %s!"), *GetName(), *OwningCell->GetName());
-
-	// 타이머 정리
-	GetWorld()->GetTimerManager().ClearTimer(WorkTimerHandle);
+	UE_LOG(LogTemp, Log, TEXT("[%s] Work Completed On %s!"), *GetName(), *GetNameSafe(OwningCell));
 
 	// 작업 완료 후 어빌리티 종료
-	//EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, false, false);
+	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);
 }

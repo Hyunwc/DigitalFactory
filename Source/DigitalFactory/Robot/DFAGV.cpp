@@ -10,11 +10,10 @@
 #include "Abilities/GameplayAbility.h"
 #include "Vehicle/DFVehicleBase.h"
 #include "Cell/DFCellBase.h"
+#include "DFGameplayTags.h"
 
 ADFAGV::ADFAGV()
 {
-	//PrimaryActorTick.bCanEverTick = true;
-
 	// AIController 설정
 	AIControllerClass = ADFAIController::StaticClass();
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
@@ -42,33 +41,8 @@ ADFAGV::ADFAGV()
 
 	DFASC = CreateDefaultSubobject<UDFAbilitySystemComponent>(TEXT("DFASC"));
 
-	AGVPhaseTag = FGameplayTag::RequestGameplayTag(TEXT("AGV.Phase.None"));
-	AGVStateTag = FGameplayTag::RequestGameplayTag(TEXT("AGV.State.Idle"));
-}
-
-void ADFAGV::BeginPlay()
-{
-	Super::BeginPlay();
-	
-	//if (DFASC)
-	//{
-	//	DFASC->InitAbilityActorInfo(this, this);
-	//
-	//	FGameplayAbilitySpec AbilitySpec(Abilities);
-	//	DFASC->GiveAbility(AbilitySpec);
-	//}
-}
-
-void ADFAGV::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-
-}
-
-void ADFAGV::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
-{
-	Super::SetupPlayerInputComponent(PlayerInputComponent);
-
+	AGVPhaseTag = DFGameplayTags::AGV_Phase_None;
+	AGVStateTag = DFGameplayTags::AGV_State_Idle;
 }
 
 UDFAbilitySystemComponent* ADFAGV::GetDFAbilitySystemComponent() const

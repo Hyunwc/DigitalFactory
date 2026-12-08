@@ -6,7 +6,6 @@
 #include "GameFramework/Actor.h"
 #include "Robot/DFRobotArm.h"
 #include "Components/MeshComponent.h"
-#include "Components/SkeletalMeshComponent.h"
 
 UDFGA_TargetAttach::UDFGA_TargetAttach()
 {
@@ -24,11 +23,9 @@ void UDFGA_TargetAttach::ActivateAbility(const FGameplayAbilitySpecHandle Handle
 
 	// 소유자(로봇암) 저장
 	Owner = Cast<ADFRobotArm>(ActorInfo->AvatarActor);
-	UE_LOG(LogTemp, Log, TEXT("GA_Find : 오너의 이름 %s"), *Owner->GetName());
-
-	if (!Owner)
+	if (!Owner || !Owner->TargetActor)
 	{
-		UE_LOG(LogTemp, Log, TEXT("GA_Find : 오너가 유효하지 않습니다"));
+		UE_LOG(LogTemp, Warning, TEXT("GA_Attach : 오너 또는 타겟이 유효하지 않습니다"));
 		EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
 		return;
 	}
@@ -36,10 +33,9 @@ void UDFGA_TargetAttach::ActivateAbility(const FGameplayAbilitySpecHandle Handle
 	// 컨트롤릭 탐색
 	ControlRigComponent = Owner->ControlRigComponent;
 	TargetActor = Owner->TargetActor;
+
 	UMeshComponent* Mesh = TargetActor->FindComponentByClass<UMeshComponent>();
-	TargetLocation = Mesh->GetSocketLocation(TEXT("TireSocket"));
-	UE_LOG(LogTemp, Log, TEXT("GA_Target : 타겟의 위치 X : %f, Y : %f, Z : %f"), TargetActor->GetActorLocation().X,
-		TargetActor->GetActorLocation().Y, TargetActor->GetActorLocation().Z);
+	TargetLocation = Mesh ? Mesh->GetSocketLocation(TEXT("TireSocket")) : TargetActor->GetActorLocation();
 
 	K2_ActivateAbility();
 }
@@ -51,25 +47,15 @@ void UDFGA_TargetAttach::EndAbility(const FGameplayAbilitySpecHandle Handle, con
 
 void UDFGA_TargetAttach::OnAttachStart(FTransform NewTransform)
 {
-	// TODO : 어태치 작업 코드 작성
-	UE_LOG(LogTemp, Log, TEXT("GA_Attach : 고마워 어태치 시작해볼게"));
-
-	ControlRigComponent->SetControlTransform(EControl, NewTransform, EControlRigComponentSpace::WorldSpace);
+	if (ControlRigComponent)
+	{
+		ControlRigComponent->SetControlTransform(EControl, NewTransform, EControlRigComponentSpace::WorldSpace);
+	}
 
 	if (TargetActor && Owner)
 	{
 		// 이펙터 씬에 부착되어 있는 프리뷰 메시 활성화
-		Owner->PreviewTire->SetVisibility(true); 
-
-		// 기존 어태치하던 코드 
-		//if (USkeletalMeshComponent* OwnerSkeletal = Owner->Skeletal)
-		//{
-		//	TargetActor->AttachToComponent(
-		//		OwnerSkeletal,
-		//		FAttachmentTransformRules::KeepWorldTransform,
-		//		TEXT("GrabSocket")
-		//	);
-		//}
+		Owner->PreviewTire->SetVisibility(true);
 	}
 
 	OnTargetAttachSucceed.Broadcast();

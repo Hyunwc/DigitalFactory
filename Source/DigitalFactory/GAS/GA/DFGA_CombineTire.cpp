@@ -6,7 +6,8 @@
 #include "Robot/DFRobotArm.h"
 #include "Robot/DFAGV.h"
 #include "Vehicle/DFVehicleBase.h"
-#include "Vehicle/DFTire.h"
+#include "Components/StaticMeshComponent.h"
+#include "DFGameplayTags.h"
 
 UDFGA_CombineTire::UDFGA_CombineTire()
 {
@@ -23,47 +24,37 @@ void UDFGA_CombineTire::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 	}
 
 	Owner = Cast<ADFRobotArm>(ActorInfo->AvatarActor);
-	if (!Owner)
+	if (!Owner || !Owner->TargetAGV || !Owner->TargetAGV->AttachVehicle)
 	{
+		UE_LOG(LogTemp, Warning, TEXT("GA_Combine : 오너/타겟 AGV/차체가 유효하지 않습니다"));
 		EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
 		return;
 	}
 
 	RigComp = Owner->ControlRigComponent;
 	TargetAGV = Owner->TargetAGV;
-	TargetVehicle = Owner->TargetAGV->AttachVehicle;
-	
-	//if (CurrentAGVPhaseTag.MatchesTag(FGameplayTag::RequestGameplayTag("AGV.Phase.Idle")))
-	// 소켓 탐색
-	if (Owner->PhaseTag.MatchesTag(FGameplayTag::RequestGameplayTag("RobotArm.CombinePhase.Front")))
+	TargetVehicle = TargetAGV->AttachVehicle;
+
+	// 결합 단계(앞/뒤)와 로봇암 방향(좌/우)으로 소켓 결정
+	const bool bFront = Owner->PhaseTag.MatchesTag(DFGameplayTags::RobotArm_CombinePhase_Front);
+	const bool bBack = Owner->PhaseTag.MatchesTag(DFGameplayTags::RobotArm_CombinePhase_Back);
+	const bool bLeft = Owner->TypeTag.MatchesTag(DFGameplayTags::RobotArm_Type_Left);
+	const bool bRight = Owner->TypeTag.MatchesTag(DFGameplayTags::RobotArm_Type_Right);
+
+	if ((bFront || bBack) && (bLeft || bRight))
 	{
-		if (Owner->TypeTag.MatchesTag(FGameplayTag::RequestGameplayTag("RobotArm.Type.Left")))
+		if (bFront)
 		{
-			TargetLocation = TargetVehicle->Chassis->GetSocketLocation("LeftFrontSocket");
-			SocketName = FName("LeftFrontSocket");
-			SocketTagKey = FGameplayTag::RequestGameplayTag("Vehicle.Tire.Front.Left");
+			SocketName = bLeft ? FName("LeftFrontSocket") : FName("RightFrontSocket");
+			SocketTagKey = bLeft ? DFGameplayTags::Vehicle_Tire_Front_Left : DFGameplayTags::Vehicle_Tire_Front_Right;
 		}
-		else if (Owner->TypeTag.MatchesTag(FGameplayTag::RequestGameplayTag("RobotArm.Type.Right")))
+		else
 		{
-			TargetLocation = TargetVehicle->Chassis->GetSocketLocation("RightFrontSocket");
-			SocketName = FName("RightFrontSocket");
-			SocketTagKey = FGameplayTag::RequestGameplayTag("Vehicle.Tire.Front.Right");
+			SocketName = bLeft ? FName("LeftBackSocket") : FName("RightBackSocket");
+			SocketTagKey = bLeft ? DFGameplayTags::Vehicle_Tire_Back_Left : DFGameplayTags::Vehicle_Tire_Back_Right;
 		}
-	}
-	else if (Owner->PhaseTag.MatchesTag(FGameplayTag::RequestGameplayTag("RobotArm.CombinePhase.Back")))
-	{
-		if (Owner->TypeTag.MatchesTag(FGameplayTag::RequestGameplayTag("RobotArm.Type.Left")))
-		{
-			TargetLocation = TargetVehicle->Chassis->GetSocketLocation("LeftBackSocket");
-			SocketName = FName("LeftBackSocket");
-			SocketTagKey = FGameplayTag::RequestGameplayTag("Vehicle.Tire.Back.Left");
-		}
-		else if (Owner->TypeTag.MatchesTag(FGameplayTag::RequestGameplayTag("RobotArm.Type.Right")))
-		{
-			TargetLocation = TargetVehicle->Chassis->GetSocketLocation("RightBackSocket");
-			SocketName = FName("RightBackSocket");
-			SocketTagKey = FGameplayTag::RequestGameplayTag("Vehicle.Tire.Back.Right");
-		}
+
+		TargetLocation = TargetVehicle->Chassis->GetSocketLocation(SocketName);
 	}
 
 	// 블루프린트에서 보간이동 진행
@@ -77,29 +68,22 @@ void UDFGA_CombineTire::EndAbility(const FGameplayAbilitySpecHandle Handle, cons
 
 void UDFGA_CombineTire::OnEndMoveFinished(FTransform NewTransform)
 {
-	RigComp->SetControlTransform(EControl, NewTransform, EControlRigComponentSpace::WorldSpace);
+	if (RigComp)
+	{
+		RigComp->SetControlTransform(EControl, NewTransform, EControlRigComponentSpace::WorldSpace);
+	}
 
 	if (TargetVehicle && Owner)
 	{
 		// 타이어 해당위치 결합상태를 true로
 		TargetVehicle->TireCombineMap.FindOrAdd(SocketTagKey) = true;
 		// 타이어 해당위치 메시 활성화
-		TargetVehicle->TireVisibleMap.FindOrAdd(SocketTagKey)->SetVisibility(true);
+		if (UStaticMeshComponent* TireMesh = TargetVehicle->TireVisibleMap.FindRef(SocketTagKey))
+		{
+			TireMesh->SetVisibility(true);
+		}
 		// 오너(로봇암)의 시각화를 위한 타이어 다시 비활성화
 		Owner->PreviewTire->SetVisibility(false);
-		UE_LOG(LogTemp, Log, TEXT("GA_Combine : 부착했어!!"));
-		//if (Owner->TargetActor->AttachToComponent(TargetVehicle->Chassis,
-		//	FAttachmentTransformRules::KeepWorldTransform, SocketName))
-		//{
-		//	ADFTire* Tire = Cast<ADFTire>(Owner->TargetActor);
-		//	Tire->bCombined = true;
-		//	TargetVehicle->TireCombineMap.FindOrAdd(SocketTagKey) = true;
-		//	UE_LOG(LogTemp, Log, TEXT("GA_Combine : 부착했어!!"));
-		//}
-		//else
-		//{
-		//	UE_LOG(LogTemp, Log, TEXT("GA_Combine : 부착실패!!"));
-		//}
 	}
 
 	if (Owner)

@@ -2,6 +2,7 @@
 
 
 #include "AI/BTDecorator_IsWorking.h"
+#include "AI/DFAI.h"
 #include "AIController.h"
 #include "Robot/DFAGV.h"
 #include "DFGameplayTags.h"
@@ -13,7 +14,7 @@ UBTDecorator_IsWorking::UBTDecorator_IsWorking()
 
 bool UBTDecorator_IsWorking::CalculateRawConditionValue(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) const
 {
-	ADFAGV* AGV = Cast<ADFAGV>(OwnerComp.GetAIOwner()->GetPawn());
+	ADFAGV* AGV = DFAI::GetControlledPawn<ADFAGV>(OwnerComp);
 	if (!AGV)
 	{
 		return false;
