@@ -10,15 +10,6 @@
 #include "Engine/GameInstance.h"
 #include "TimerManager.h"
 
-namespace
-{
-	UDFMESSubsystem* GetMESSubsystem(const AActor* Context)
-	{
-		const UGameInstance* GameInstance = Context ? Context->GetGameInstance() : nullptr;
-		return GameInstance ? GameInstance->GetSubsystem<UDFMESSubsystem>() : nullptr;
-	}
-}
-
 ADFAGVManager::ADFAGVManager()
 {
 	PrimaryActorTick.bCanEverTick = false;
@@ -29,7 +20,7 @@ void ADFAGVManager::BeginPlay()
 	Super::BeginPlay();
 
 	// 주문을 받을 큐가 이 레벨에 있으므로, 폴링 수명도 매니저(레벨)에 맞춘다
-	if (UDFMESSubsystem* MES = GetMESSubsystem(this))
+	if (UDFMESSubsystem* MES = UDFMESSubsystem::Get(this))
 	{
 		MES->OnOrderReceived.AddDynamic(this, &ADFAGVManager::HandleExternalOrder);
 		MES->StartOrderPolling();
@@ -38,7 +29,7 @@ void ADFAGVManager::BeginPlay()
 
 void ADFAGVManager::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	if (UDFMESSubsystem* MES = GetMESSubsystem(this))
+	if (UDFMESSubsystem* MES = UDFMESSubsystem::Get(this))
 	{
 		MES->StopOrderPolling();
 		MES->OnOrderReceived.RemoveDynamic(this, &ADFAGVManager::HandleExternalOrder);

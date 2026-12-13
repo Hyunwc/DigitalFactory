@@ -12,6 +12,14 @@
 #include "Serialization/JsonSerializer.h"
 #include "Engine/GameInstance.h"
 #include "TimerManager.h"
+#include "Engine/World.h"
+
+UDFMESSubsystem* UDFMESSubsystem::Get(const UObject* WorldContextObject)
+{
+	const UWorld* World = WorldContextObject ? WorldContextObject->GetWorld() : nullptr;
+	const UGameInstance* GameInstance = World ? World->GetGameInstance() : nullptr;
+	return GameInstance ? GameInstance->GetSubsystem<UDFMESSubsystem>() : nullptr;
+}
 
 void UDFMESSubsystem::Deinitialize()
 {

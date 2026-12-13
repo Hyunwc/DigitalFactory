@@ -8,15 +8,6 @@
 #include "MES/DFMESSubsystem.h"
 #include "MES/DFMESSettings.h"
 
-namespace
-{
-	UDFMESSubsystem* GetMESSubsystem(const AActor* Context)
-	{
-		const UGameInstance* GameInstance = Context ? Context->GetGameInstance() : nullptr;
-		return GameInstance ? GameInstance->GetSubsystem<UDFMESSubsystem>() : nullptr;
-	}
-}
-
 ADFLoadCarManager::ADFLoadCarManager()
 {
 	PrimaryActorTick.bCanEverTick = false;
@@ -41,7 +32,7 @@ void ADFLoadCarManager::BeginPlay()
 	}
 
 	// 서버의 누적 실적으로 작업현황 복원 (서버가 꺼져 있으면 응답이 없을 뿐 게임은 0부터 정상 진행)
-	if (UDFMESSubsystem* MES = GetMESSubsystem(this))
+	if (UDFMESSubsystem* MES = UDFMESSubsystem::Get(this))
 	{
 		MES->OnSummaryLoaded.AddDynamic(this, &ADFLoadCarManager::HandleSummaryLoaded);
 		MES->FetchSummary();
@@ -51,7 +42,7 @@ void ADFLoadCarManager::BeginPlay()
 void ADFLoadCarManager::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	// Subsystem은 GameInstance 수명이라 액터보다 오래 살아남음 -> 직접 해제
-	if (UDFMESSubsystem* MES = GetMESSubsystem(this))
+	if (UDFMESSubsystem* MES = UDFMESSubsystem::Get(this))
 	{
 		MES->OnSummaryLoaded.RemoveDynamic(this, &ADFLoadCarManager::HandleSummaryLoaded);
 	}
@@ -95,7 +86,7 @@ void ADFLoadCarManager::HandleVehicleShipped(ADFVehicleBase* Vehicle)
 		return;
 	}
 
-	if (UDFMESSubsystem* MES = GetMESSubsystem(this))
+	if (UDFMESSubsystem* MES = UDFMESSubsystem::Get(this))
 	{
 		FDFMESProductionDto Record;
 		Record.order_id = Order.OrderId;

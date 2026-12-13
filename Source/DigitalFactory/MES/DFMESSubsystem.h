@@ -19,6 +19,9 @@ class DIGITALFACTORY_API UDFMESSubsystem : public UGameInstanceSubsystem
 	GENERATED_BODY()
 	
 public:
+	// 액터 등 월드에 있는 오브젝트에서 Subsystem을 꺼내는 공용 헬퍼 (없으면 nullptr)
+	static UDFMESSubsystem* Get(const UObject* WorldContextObject);
+
 	virtual void Deinitialize() override;
 
 	UFUNCTION(BlueprintCallable, Category = "MES")
