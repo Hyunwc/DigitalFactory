@@ -11,6 +11,8 @@ class ADFVehicleBase;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnVehicleLoadComplete);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCompleteVehicleStatus, FLinearColor, Color);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnVehicleShipped, ADFVehicleBase*, ShippedVehicle);
+
 /**
  * 
  */
@@ -48,6 +50,10 @@ public:
 
 	UPROPERTY(BlueprintAssignable)
 	FOnCompleteVehicleStatus OnCompleteVehicleStatus;
+
+	// 출고 완료 시 차량 전체를 전달(주문 ID/출처가 필요한 실적 보고용)
+	UPROPERTY(BlueprintAssignable)
+	FOnVehicleShipped OnVehicleShipped;
 
 public:
 	UFUNCTION(BlueprintCallable, BlueprintImplementableEvent)

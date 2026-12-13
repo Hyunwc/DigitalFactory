@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "GameplayTagContainer.h"
+#include "DFStruct.h"
 #include "DFVehicleBase.generated.h"
 
 class USceneComponent;
@@ -49,6 +50,10 @@ public:
 	// 자신의 색상을 저장(AGV가 보급셀에서 결합되는 타이밍에 캐시)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vehicle")
 	FLinearColor Color;
+
+	// 출고 시 실적 보고에 사용할 주문 정보 (적재셀에서 AGV로부터 복사)
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Vehicle")
+	FDFOrderSpec Order;
 
 public:
 	UFUNCTION(BlueprintCallable)
