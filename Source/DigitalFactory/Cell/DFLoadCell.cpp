@@ -5,6 +5,7 @@
 #include "GAS/DFAbilitySystemComponent.h"
 #include "Components/SplineComponent.h"
 #include "Vehicle/DFVehicleBase.h"
+#include "Robot/DFAGV.h"
 
 ADFLoadCell::ADFLoadCell()
 {
@@ -27,6 +28,12 @@ void ADFLoadCell::BeginPlay()
 void ADFLoadCell::StartWork(ADFAGV* TargetAGV)
 {
 	Super::StartWork(TargetAGV);
+	
+	// AGV는 곧 리셋되므로, 출고 시점까지 남는 차량에 주문 정보를 옮겨 담는다.
+	if (TargetAGV && TargetAGV->AttachVehicle)
+	{
+		TargetAGV->AttachVehicle->Order = TargetAGV->AssignedOrder;
+	}
 
 	ActivateCellWorkAbility();
 }
@@ -49,6 +56,7 @@ void ADFLoadCell::Tick(float DeltaTime)
 			// 완료 알림은 한 번만 보내도록 Tick을 멈춤 (InitCellData에서 다시 초기화)
 			SetActorTickEnabled(false);
 			OnCompleteVehicleStatus.Broadcast(Vehicle->Color);
+			OnVehicleShipped.Broadcast(Vehicle);
 			OnVehicleLoadComplete.Broadcast();
 		}
 	}
