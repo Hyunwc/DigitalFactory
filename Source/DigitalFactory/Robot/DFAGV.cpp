@@ -78,3 +78,10 @@ void ADFAGV::SetOrderColor(FLinearColor NewOrderColor)
 	OnChangeAGVOrderColor.Broadcast(OrderColor);
 }
 
+void ADFAGV::SetAssignedOrder(const FDFOrderSpec& NewOrder)
+{
+	AssignedOrder = NewOrder;
+
+	// 기존 색상 델리게이트(UI)도 그대로 동작하도록 색상 설정은 기존 함수를 재사용
+	SetOrderColor(NewOrder.OrderColor);
+}

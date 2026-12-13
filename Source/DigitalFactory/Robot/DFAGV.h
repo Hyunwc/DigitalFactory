@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "GameplayTagContainer.h"
+#include "DFStruct.h"
 #include "DFAGV.generated.h"
 
 class USceneComponent;
@@ -67,6 +68,11 @@ public:
 	// AGV List에 추가될 순서
 	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "Cell")
 	int32 AGVListNumber;
+
+	// 이 AGV가 생산 중인 주문 (출고 시 실적 보고에 사용)
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Order")
+	FDFOrderSpec AssignedOrder;
+
 public:
 	// AGVPhase가 변경됐음을 알릴 델리게이트
 	UPROPERTY(BlueprintAssignable, Category = "AGV")
@@ -94,4 +100,7 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	void SetOrderColor(FLinearColor NewOrderColor);
+
+	UFUNCTION(BlueprintCallable)
+	void SetAssignedOrder(const FDFOrderSpec& NewOrder);
 };

@@ -25,12 +25,13 @@ EBTNodeResult::Type UBTTask_ResetAGV::ExecuteTask(UBehaviorTreeComponent& OwnerC
 
 	AGV->SetAGVPhaseTag(DFGameplayTags::AGV_Phase_None);
 	AGV->SetAGVStateTag(DFGameplayTags::AGV_State_Idle);
-	AGV->SetOrderColor(FLinearColor(0, 0, 0, 0));
+	// 빈 주문으로 초기화 (색상도 (0,0,0,0)이 되어 기존 동작과 동일)
+	AGV->SetAssignedOrder(FDFOrderSpec());
 
-	// 매니저의 GetIdleCount 호출시켜서 작업가능한 수량 갱신
+	// 매니저에 복귀를 알림 → 대기 수량 갱신 + 큐에 남은 주문 배정
 	if (ADFAGVManager* Manager = Cast<ADFAGVManager>(UGameplayStatics::GetActorOfClass(GetWorld(), ADFAGVManager::StaticClass())))
 	{
-		Manager->RenewalIdleAGVCount();
+		Manager->HandleAGVIdle();
 	}
 
 	return EBTNodeResult::Succeeded;

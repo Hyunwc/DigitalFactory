@@ -23,7 +23,11 @@ public class DigitalFactory : ModuleRules
 			"GameplayTags",
 			"GameplayAbilities",
 			"ControlRig",
-			"RigVM"
+			"RigVM",
+			"HTTP",
+			"Json",
+			"JsonUtilities",
+			"DeveloperSettings"
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
