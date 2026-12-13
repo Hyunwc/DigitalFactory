@@ -24,7 +24,7 @@ void ADFTrimCell::StartWork(ADFAGV* TargetAGV)
 	// CellBase::StartWork는 비어 있으므로 Super 호출 생략
 	if (!LeftRobotArm || !RightRobotArm)
 	{
-		UE_LOG(LogTemp, Error, TEXT("%s : 로봇암이 지정되지 않았습니다"), *GetName());
+		//UE_LOG(LogTemp, Error, TEXT("%s : 로봇암이 지정되지 않았습니다"), *GetName());
 		return;
 	}
 
@@ -50,7 +50,7 @@ void ADFTrimCell::OnFinishTrimCellWork(FGameplayTag Tag, bool bFinished)
 		bRightRobotArmFinished = bFinished;
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("%s : 로봇암 작업 완료"), *GetName());
+	//UE_LOG(LogTemp, Log, TEXT("%s : 로봇암 작업 완료"), *GetName());
 
 	if (DFASC)
 	{

@@ -39,11 +39,11 @@ void UDFAT_TargetAttach::Activate()
 		return;
 	}
 	ControlRigComponent->SetControlTransform(EffectorControlName, ReturnTransform, EControlRigComponentSpace::WorldSpace);
-	UE_LOG(LogTemp, Warning, TEXT("AT_Target : ReturnTransform X : %f, Y : %f, Z : %f"),
-		ReturnTransform.GetLocation().X, ReturnTransform.GetLocation().Y, ReturnTransform.GetLocation().Z);
+	//UE_LOG(LogTemp, Warning, TEXT("AT_Target : ReturnTransform X : %f, Y : %f, Z : %f"),
+		//ReturnTransform.GetLocation().X, ReturnTransform.GetLocation().Y, ReturnTransform.GetLocation().Z);
 
-	UE_LOG(LogTemp, Warning, TEXT("AT_Target : TargetActorLocation X : %f, Y : %f, Z : %f"),
-		TargetLocation.X, TargetLocation.Y, TargetLocation.Z);
+	//UE_LOG(LogTemp, Warning, TEXT("AT_Target : TargetActorLocation X : %f, Y : %f, Z : %f"),
+		//TargetLocation.X, TargetLocation.Y, TargetLocation.Z);
 
 	CurrentPhase = EAttachPhase::MoveToTarget;
 	TimePhaseStarted = GetWorld()->GetTimeSeconds();

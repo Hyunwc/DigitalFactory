@@ -25,7 +25,7 @@ void UDFGA_TargetAttach::ActivateAbility(const FGameplayAbilitySpecHandle Handle
 	Owner = Cast<ADFRobotArm>(ActorInfo->AvatarActor);
 	if (!Owner || !Owner->TargetActor)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("GA_Attach : 오너 또는 타겟이 유효하지 않습니다"));
+		//UE_LOG(LogTemp, Warning, TEXT("GA_Attach : 오너 또는 타겟이 유효하지 않습니다"));
 		EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
 		return;
 	}

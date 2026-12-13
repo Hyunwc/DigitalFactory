@@ -32,7 +32,7 @@ EBTNodeResult::Type UBTTask_WaitCellWork::ExecuteTask(UBehaviorTreeComponent& Ow
 
 	if (!CurrentWorkingCell)
 	{
-		UE_LOG(LogTemp, Error, TEXT("BTTask_WaitCell : No Target!"));
+		//UE_LOG(LogTemp, Error, TEXT("BTTask_WaitCell : No Target!"));
 		return EBTNodeResult::Failed;
 	}
 
@@ -65,7 +65,7 @@ void UBTTask_WaitCellWork::OnTaskFinished(UBehaviorTreeComponent& OwnerComp, uin
 	// Task가 종료될 때 델리게이트 바인딩 해제 및 참조 해제
 	if (CurrentWorkingCell)
 	{
-		UE_LOG(LogTemp, Log, TEXT("%s : Task 종료! (%s)"), *CurrentWorkingCell->GetName(), *GetNameSafe(OwnerComp.GetOwner()));
+		//UE_LOG(LogTemp, Log, TEXT("%s : Task 종료! (%s)"), *CurrentWorkingCell->GetName(), *GetNameSafe(OwnerComp.GetOwner()));
 
 		CurrentWorkingCell->OnCellWorkComplete.RemoveDynamic(this, &UBTTask_WaitCellWork::OnCellWorkCompleted);
 		CurrentWorkingCell = nullptr;
@@ -91,7 +91,7 @@ void UBTTask_WaitCellWork::OnCellWorkCompleted(ADFCellBase* CompletedCell)
 	}
 	else
 	{
-		UE_LOG(LogTemp, Warning, TEXT("OnCellWorkCompleted Failed. (%s != %s)"), *GetNameSafe(CompletedCell), *GetNameSafe(CurrentWorkingCell));
+		//UE_LOG(LogTemp, Warning, TEXT("OnCellWorkCompleted Failed. (%s != %s)"), *GetNameSafe(CompletedCell), *GetNameSafe(CurrentWorkingCell));
 	}
 }
 

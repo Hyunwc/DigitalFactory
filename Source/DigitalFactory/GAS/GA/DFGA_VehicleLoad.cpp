@@ -28,10 +28,10 @@ void UDFGA_VehicleLoad::EndAbility(const FGameplayAbilitySpecHandle Handle, cons
 {
 	if (OwningCell && OwningCell->GetDFAbilitySystemComponent())
 	{
-		UE_LOG(LogTemp, Log, TEXT("GA_VehicleLoad : 참조중인 셀 이름 %s"), *OwningCell->GetName());
+		//UE_LOG(LogTemp, Log, TEXT("GA_VehicleLoad : 참조중인 셀 이름 %s"), *OwningCell->GetName());
 		OwningCell->GetDFAbilitySystemComponent()->SetCellState(DFGameplayTags::Cell_State_Free);
 
-		UE_LOG(LogTemp, Log, TEXT("%s의 GA_VehicleLoad : 적재 작업 끝났어요!"), *OwningCell->GetName());
+		//UE_LOG(LogTemp, Log, TEXT("%s의 GA_VehicleLoad : 적재 작업 끝났어요!"), *OwningCell->GetName());
 		// 작업이 끝났음을 알림
 		OwningCell->OnCellWorkComplete.Broadcast(OwningCell);
 		OwningCell->GetDFAbilitySystemComponent()->ClearAbility(CurrentSpecHandle);

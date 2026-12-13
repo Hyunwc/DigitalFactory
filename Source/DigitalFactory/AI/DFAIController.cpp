@@ -78,7 +78,7 @@ void ADFAIController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
 
-	UE_LOG(LogTemp, Log, TEXT("DFAIController : 저 빙의 했어요"));
+	//UE_LOG(LogTemp, Log, TEXT("DFAIController : 저 빙의 했어요"));
 
 	// TODO : 분석 해볼 것
 	// Crowd 그룹 설정(선택 사항)
@@ -118,11 +118,11 @@ void ADFAIController::BeginPlay()
 			// 분리 가중치(AGV끼리 떨어지려는 힘)
 			CrowdComp->SetCrowdSeparationWeight(2.0f);
 	
-			UE_LOG(LogTemp, Log, TEXT("DFAIController : Crowd Avoidance Enabled"));
+			//UE_LOG(LogTemp, Log, TEXT("DFAIController : Crowd Avoidance Enabled"));
 		}
 		else
 		{
-			UE_LOG(LogTemp, Log, TEXT("DFAIController : Failed to get CrowdFollowingComponent"));
+			//UE_LOG(LogTemp, Log, TEXT("DFAIController : Failed to get CrowdFollowingComponent"));
 		}
 	}
 }

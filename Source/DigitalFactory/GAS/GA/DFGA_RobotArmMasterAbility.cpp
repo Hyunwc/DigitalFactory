@@ -81,14 +81,14 @@ void UDFGA_RobotArmMasterAbility::NextAbility()
 
 	if (!TargetHandle.IsValid())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("마스터 : 어빌리티 핸들 invalid"));
+		//UE_LOG(LogTemp, Warning, TEXT("마스터 : 어빌리티 핸들 invalid"));
 		EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, true);
 		return;
 	}
 
 	if (!DFASC->TryActivateAbility(TargetHandle))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("마스터 : 서브 활성화 실패"));
+		//UE_LOG(LogTemp, Warning, TEXT("마스터 : 서브 활성화 실패"));
 	}
 }
 
@@ -100,7 +100,7 @@ void UDFGA_RobotArmMasterAbility::OnAbilityEnded()
 		Owner->PhaseTag.MatchesTag(DFGameplayTags::RobotArm_CombinePhase_Finish))
 	{
 		// 여기서 완전히 종료
-		UE_LOG(LogTemp, Log, TEXT("마스터어빌리티 : 이제 완전 끝났으니까 신호를보내줄게"));
+		//UE_LOG(LogTemp, Log, TEXT("마스터어빌리티 : 이제 완전 끝났으니까 신호를보내줄게"));
 		OnFinishTireAssembly.Broadcast(Owner->TypeTag, true);
 		Owner->PhaseTag = DFGameplayTags::RobotArm_CombinePhase_Front;
 		CurrentPhase = ERobotArmPhase::Finished;

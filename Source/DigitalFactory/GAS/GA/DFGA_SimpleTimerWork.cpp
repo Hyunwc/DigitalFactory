@@ -33,8 +33,8 @@ void UDFGA_SimpleTimerWork::ActivateAbility(const FGameplayAbilitySpecHandle Han
 	// 작업 시작 태그 적용
 	OwningCell->GetDFAbilitySystemComponent()->SetCellState(DFGameplayTags::Cell_State_Working);
 
-	UE_LOG(LogTemp, Log, TEXT("[%s] Work Started on %s. Will Complete in %f seconds"),
-		*GetName(), *OwningCell->GetName(), WorkDuration);
+	//UE_LOG(LogTemp, Log, TEXT("[%s] Work Started on %s. Will Complete in %f seconds"),
+		//*GetName(), *OwningCell->GetName(), WorkDuration);
 
 	// 작업 타이머 시작
 	GetWorld()->GetTimerManager().SetTimer(WorkTimerHandle, this, &UDFGA_SimpleTimerWork::OnWorkCompleted, WorkDuration, false);
@@ -64,7 +64,7 @@ void UDFGA_SimpleTimerWork::EndAbility(const FGameplayAbilitySpecHandle Handle, 
 
 void UDFGA_SimpleTimerWork::OnWorkCompleted()
 {
-	UE_LOG(LogTemp, Log, TEXT("[%s] Work Completed On %s!"), *GetName(), *GetNameSafe(OwningCell));
+	//UE_LOG(LogTemp, Log, TEXT("[%s] Work Completed On %s!"), *GetName(), *GetNameSafe(OwningCell));
 
 	// 작업 완료 후 어빌리티 종료
 	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);

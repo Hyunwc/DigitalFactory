@@ -31,7 +31,7 @@ void UDFGA_Inspection::ActivateAbility(const FGameplayAbilitySpecHandle Handle, 
 	}
 
 	OwningCell->GetDFAbilitySystemComponent()->SetCellState(DFGameplayTags::Cell_State_Working);
-	UE_LOG(LogTemp, Log, TEXT("GA_Inspection : 검차 작업 시작할게요!!"));
+	//UE_LOG(LogTemp, Log, TEXT("GA_Inspection : 검차 작업 시작할게요!!"));
 
 	TargetAGV = OwningCell->WorkingAGV;
 	TargetVehicle = TargetAGV ? TargetAGV->AttachVehicle : nullptr;
@@ -52,11 +52,11 @@ void UDFGA_Inspection::ActivateAbility(const FGameplayAbilitySpecHandle Handle, 
 
 	if (bAllTiresCombined)
 	{
-		UE_LOG(LogTemp, Log, TEXT("GA_Inspection : 문제 없네요~"));
+		//UE_LOG(LogTemp, Log, TEXT("GA_Inspection : 문제 없네요~"));
 	}
 	else
 	{
-		UE_LOG(LogTemp, Log, TEXT("GA_Inspection : 앗 타이어 결합이 잘못됐는데요?"));
+		//UE_LOG(LogTemp, Log, TEXT("GA_Inspection : 앗 타이어 결합이 잘못됐는데요?"));
 	}
 
 	// 블루프린트 이벤트는 한 번만 호출

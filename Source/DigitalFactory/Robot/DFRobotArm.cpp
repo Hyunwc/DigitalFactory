@@ -127,7 +127,7 @@ void ADFRobotArm::StartRobotArmAbility()
 
 		if (!bActivated)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("로봇암 : 마스터 어빌리티 활성화 실패"));
+			//UE_LOG(LogTemp, Warning, TEXT("로봇암 : 마스터 어빌리티 활성화 실패"));
 		}
 	}
 }
@@ -142,7 +142,7 @@ void ADFRobotArm::NotifySubAbilityFinished()
 
 void ADFRobotArm::HandleAbilityFinished(FGameplayTag OwnerTag, bool bFinished)
 {
-	UE_LOG(LogTemp, Warning, TEXT("로봇암 : 마스터 어빌리티에게 끝났단 신호받음. 다음 구독자에게 보냄"));
+	//UE_LOG(LogTemp, Warning, TEXT("로봇암 : 마스터 어빌리티에게 끝났단 신호받음. 다음 구독자에게 보냄"));
 
 	TargetActor = nullptr;
 	TargetAGV = nullptr;

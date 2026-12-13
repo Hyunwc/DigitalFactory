@@ -26,7 +26,7 @@ void UDFGA_CombineTire::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 	Owner = Cast<ADFRobotArm>(ActorInfo->AvatarActor);
 	if (!Owner || !Owner->TargetAGV || !Owner->TargetAGV->AttachVehicle)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("GA_Combine : 오너/타겟 AGV/차체가 유효하지 않습니다"));
+		//UE_LOG(LogTemp, Warning, TEXT("GA_Combine : 오너/타겟 AGV/차체가 유효하지 않습니다"));
 		EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
 		return;
 	}
