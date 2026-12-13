@@ -24,7 +24,7 @@ void UDFGA_FindAndRotate::ActivateAbility(const FGameplayAbilitySpecHandle Handl
 	Owner = Cast<ADFRobotArm>(ActorInfo->AvatarActor);
 	if (!Owner)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("GA_Find : 오너가 유효하지 않습니다"));
+		//UE_LOG(LogTemp, Warning, TEXT("GA_Find : 오너가 유효하지 않습니다"));
 		EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
 		return;
 	}
@@ -45,7 +45,7 @@ void UDFGA_FindAndRotate::ActivateAbility(const FGameplayAbilitySpecHandle Handl
 
 	if (OverlappingActors.Num() == 0)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("GA_Find : %s 주변에 타겟이 없습니다"), *Owner->GetName());
+		//UE_LOG(LogTemp, Warning, TEXT("GA_Find : %s 주변에 타겟이 없습니다"), *Owner->GetName());
 		EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
 		return;
 	}

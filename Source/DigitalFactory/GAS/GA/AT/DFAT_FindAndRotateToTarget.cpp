@@ -42,14 +42,14 @@ void UDFAT_FindAndRotateToTarget::Activate()
 	// 컨트롤릭이 없다면 즉시 종료
 	if (ControlRigComponent == nullptr)
 	{
-		UE_LOG(LogTemp, Error, TEXT("AT_FIind : 컨트롤릭을 못찾았어요"));
+		//UE_LOG(LogTemp, Error, TEXT("AT_FIind : 컨트롤릭을 못찾았어요"));
 		EndTask();
 		return;
 	}
 
 	if (!FindTargetSocketLocation())
 	{
-		UE_LOG(LogTemp, Error, TEXT("AT_FIind : 타겟 못찾았어요"));
+		//UE_LOG(LogTemp, Error, TEXT("AT_FIind : 타겟 못찾았어요"));
 		OnFindAndRotateFinished.Broadcast();
 		EndTask();
 		return;
@@ -104,9 +104,9 @@ void UDFAT_FindAndRotateToTarget::TickTask(float DeltaTime)
 	{
 		// 1.0f 도달 : 최종 회전 설정 및 Task 종료
 		NewRotation = TargetRotation;
-		FTransform TestTrs = ControlRigComponent->GetControlTransform(TEXT("Robot1_End_ctrl"), EControlRigComponentSpace::WorldSpace);
-		UE_LOG(LogTemp, Warning, TEXT("AT_Find : TestTrs X : %f, Y : %f, Z : %f"),
-			TestTrs.GetLocation().X, TestTrs.GetLocation().Y, TestTrs.GetLocation().Z);
+		//FTransform TestTrs = ControlRigComponent->GetControlTransform(TEXT("Robot1_End_ctrl"), EControlRigComponentSpace::WorldSpace);
+		//UE_LOG(LogTemp, Warning, TEXT("AT_Find : TestTrs X : %f, Y : %f, Z : %f"),
+			//TestTrs.GetLocation().X, TestTrs.GetLocation().Y, TestTrs.GetLocation().Z);
 
 		if (UDFGA_TireAssembly* GA_Find = Cast<UDFGA_TireAssembly>(Ability))
 		{
@@ -173,7 +173,7 @@ bool UDFAT_FindAndRotateToTarget::FindTargetSocketLocation()
 	// 순회해서 TargetSocket을 가진 액터 찾는다.
 	for (AActor* TargetActor : OverlappingActors)
 	{
-		UE_LOG(LogTemp, Log, TEXT("AT_FIind : 오버랩에 들어있는 너의 이름은? %s"), *TargetActor->GetName());
+		//UE_LOG(LogTemp, Log, TEXT("AT_FIind : 오버랩에 들어있는 너의 이름은? %s"), *TargetActor->GetName());
 		if (TargetActor)
 		{
 			UMeshComponent* Mesh = TargetActor->FindComponentByClass<UMeshComponent>();
@@ -184,10 +184,10 @@ bool UDFAT_FindAndRotateToTarget::FindTargetSocketLocation()
 
 				if (UDFGA_TireAssembly* GA_Find = Cast<UDFGA_TireAssembly>(Ability))
 				{
-					UE_LOG(LogTemp, Log, TEXT("AT_Find : 어빌리티 이름 %s"), *GA_Find->GetName());
+					//UE_LOG(LogTemp, Log, TEXT("AT_Find : 어빌리티 이름 %s"), *GA_Find->GetName());
 					// 어빌리티에게 감지한 액터 넘겨줌
 					GA_Find->TargetActor = TargetActor;
-					UE_LOG(LogTemp, Log, TEXT("AT_Find : 타겟 액터 %s"), *GA_Find->TargetActor->GetName());
+					//UE_LOG(LogTemp, Log, TEXT("AT_Find : 타겟 액터 %s"), *GA_Find->TargetActor->GetName());
 				}
 				
 				return true;

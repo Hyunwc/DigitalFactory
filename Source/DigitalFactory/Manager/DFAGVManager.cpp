@@ -63,7 +63,7 @@ void ADFAGVManager::CommandWork()
 
 	if (!Target)
 	{
-		UE_LOG(LogTemp, Error, TEXT("AGVManager : 대기중인 AGV가 없습니다"));
+		//UE_LOG(LogTemp, Error, TEXT("AGVManager : 대기중인 AGV가 없습니다"));
 		return;
 	}
 
@@ -73,7 +73,7 @@ void ADFAGVManager::CommandWork()
 	}
 	else
 	{
-		UE_LOG(LogTemp, Error, TEXT("AGVManager : AICon이 유효하지가 않아"));
+		//UE_LOG(LogTemp, Error, TEXT("AGVManager : AICon이 유효하지가 않아"));
 	}
 }
 
@@ -142,7 +142,7 @@ void ADFAGVManager::DispatchPendingOrders()
 		ADFAIController* AGVAICon = Cast<ADFAIController>(AGV->GetController());
 		if (!AGVAICon)
 		{
-			UE_LOG(LogTemp, Error, TEXT("AGVManager : AICon이 유효하지가 않아"));
+			//UE_LOG(LogTemp, Error, TEXT("AGVManager : AICon이 유효하지가 않아"));
 			continue;
 		}
 
@@ -183,7 +183,7 @@ void ADFAGVManager::RenewalIdleAGVCount()
 {
 	const int32 Count = GetIdleAGVCount();
 
-	UE_LOG(LogTemp, Log, TEXT("AGVManager : 대기중인 AGV는 %d 대입니다"), Count);
+	//UE_LOG(LogTemp, Log, TEXT("AGVManager : 대기중인 AGV는 %d 대입니다"), Count);
 
 	OnIdleAGVCount.Broadcast(Count);
 }

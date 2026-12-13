@@ -77,8 +77,8 @@ bool ADFCellBase::ActivateCellWorkAbility()
 
 	if (!AbilityHandle.IsValid() || !DFASC->TryActivateAbility(AbilityHandle))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Failed to give or activate %s Ability to %s"),
-			*CellWorkAbilityClass->GetName(), *GetName());
+		//UE_LOG(LogTemp, Warning, TEXT("Failed to give or activate %s Ability to %s"),
+			//*CellWorkAbilityClass->GetName(), *GetName());
 		return false;
 	}
 
